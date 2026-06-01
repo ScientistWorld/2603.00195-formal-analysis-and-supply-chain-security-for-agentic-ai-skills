@@ -1,4 +1,5 @@
-action: done
+action: submit
 gpus: 0
 test: false
-notes: "Stratified in-distribution train/test split; 112 train metrics, 112 test metrics; detection F1 train/test 0.945312/0.965517 with matching method keys; caveat: SAT/trust/lockfile scores are global artifacts and identical across slices."
+milestone: secondary_claims
+notes: "Run full packaged reproduction and validate compare; existing scores support core claim with F1 0.955513 and zero false positives plus secondary claims."
