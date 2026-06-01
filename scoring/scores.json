@@ -124,6 +124,37 @@
           "tp": 86
         }
       }
+    },
+    "lockfile_determinism": {
+      "results": {
+        "skillfortify": {
+          "determinism_rate": 1.0,
+          "deterministic_configs": 10,
+          "lock_configs": 10
+        }
+      }
+    },
+    "sat_resolution": {
+      "results": {
+        "skillfortify": {
+          "capability_bound_violations": 0,
+          "installed_count": 1000,
+          "max_graph_nodes_resolved": 1000,
+          "resolution_success": 1
+        }
+      }
+    },
+    "trust_algebra": {
+      "results": {
+        "skillfortify": {
+          "decay_half_life_days": 138.629,
+          "decayed_score_180_days": 0.345584,
+          "decayed_score_90_days": 0.541984,
+          "monotonic_violations": 0,
+          "monotonicity_rate": 1.0,
+          "weight_sensitivity_mean_cv": 0.10479
+        }
+      }
     }
   }
 }
