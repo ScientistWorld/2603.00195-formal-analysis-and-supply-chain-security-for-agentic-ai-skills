@@ -53,4 +53,4 @@
 - `python validate.py` and `python validate.py --compare` pass after the scoring correction.
 
 ## Stop Justification
-- Final verification passed at milestone `secondary_claims`; the gym is ready for future agents.
+- Completed at milestone `secondary_claims`.
