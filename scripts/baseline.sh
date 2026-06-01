@@ -17,4 +17,20 @@ set -e
 
 cd /home/user
 
-# TODO: run baseline
+if [ ! -f data/generated/skillfortifybench/manifest.json ]; then
+  python method/run_skillfortify.py \
+    --benchmark-dir data/generated/skillfortifybench \
+    --output-dir outputs/skillfortify \
+    --threshold medium
+fi
+
+mkdir -p outputs/baseline
+python baseline/always_clean.py \
+  --manifest data/generated/skillfortifybench/manifest.json \
+  --output outputs/baseline/predictions.json
+
+bash scripts/evaluate.sh \
+  --predictions outputs/baseline/predictions.json \
+  --method-name trivial_clean_baseline \
+  --scores outputs/baseline/scores.json \
+  --details outputs/baseline/evaluation_details.json

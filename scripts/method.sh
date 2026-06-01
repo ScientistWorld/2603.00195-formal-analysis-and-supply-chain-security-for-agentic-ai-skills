@@ -10,5 +10,14 @@ set -e
 
 cd /home/user
 
-# TODO: run the paper's method
-# TODO: call scripts/evaluate.sh to score
+mkdir -p outputs/skillfortify
+
+python method/run_skillfortify.py \
+  --benchmark-dir data/generated/skillfortifybench \
+  --output-dir outputs/skillfortify \
+  --threshold medium
+
+bash scripts/evaluate.sh \
+  --predictions outputs/skillfortify/predictions.json \
+  --method-name skillfortify \
+  --merge

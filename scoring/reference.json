@@ -1,0 +1,83 @@
+{
+  "experiments": {
+    "detection_benchmark": {
+      "description": "SkillFortifyBench 540-skill malicious/benign classification with benign-skill false-positive constraint.",
+      "weight": 0.7,
+      "primary_metric": "f1",
+      "metrics": {
+        "precision": {"higher_is_better": true, "coefficient": 1.0},
+        "recall": {"higher_is_better": true, "coefficient": 1.0},
+        "f1": {"higher_is_better": true, "coefficient": 1.5},
+        "accuracy": {"higher_is_better": true, "coefficient": 0.5},
+        "false_positive_rate": {"higher_is_better": false, "coefficient": -1.0},
+        "tp": {"higher_is_better": true, "coefficient": 0.0},
+        "fp": {"higher_is_better": false, "coefficient": 0.0},
+        "tn": {"higher_is_better": true, "coefficient": 0.0},
+        "fn": {"higher_is_better": false, "coefficient": 0.0},
+        "total": {"higher_is_better": true, "coefficient": 0.0}
+      },
+      "results": {
+        "skillfortify": {
+          "type": "proposed",
+          "precision": 1.0,
+          "recall": 0.9407,
+          "f1": 0.9695,
+          "accuracy": 0.9704,
+          "false_positive_rate": 0.0,
+          "tp": 254,
+          "fp": 0,
+          "tn": 270,
+          "fn": 16,
+          "total": 540
+        }
+      }
+    },
+    "format_breakdown": {
+      "description": "Per-format detection performance on Claude Code, MCP, and OpenClaw benchmark subsets.",
+      "weight": 0.2,
+      "primary_metric": "f1",
+      "metrics": {
+        "precision": {"higher_is_better": true, "coefficient": 1.0},
+        "recall": {"higher_is_better": true, "coefficient": 1.0},
+        "f1": {"higher_is_better": true, "coefficient": 1.5},
+        "accuracy": {"higher_is_better": true, "coefficient": 0.5},
+        "false_positive_rate": {"higher_is_better": false, "coefficient": -1.0},
+        "tp": {"higher_is_better": true, "coefficient": 0.0},
+        "fp": {"higher_is_better": false, "coefficient": 0.0},
+        "tn": {"higher_is_better": true, "coefficient": 0.0},
+        "fn": {"higher_is_better": false, "coefficient": 0.0},
+        "total": {"higher_is_better": true, "coefficient": 0.0}
+      },
+      "results": {
+        "skillfortify_claude": {"type": "proposed", "precision": 1.0, "recall": 1.0, "f1": 1.0, "accuracy": 1.0, "false_positive_rate": 0.0, "tp": 90, "fp": 0, "tn": 90, "fn": 0, "total": 180},
+        "skillfortify_mcp": {"type": "proposed", "precision": 1.0, "recall": 0.8222, "f1": 0.9024, "accuracy": 0.9111, "false_positive_rate": 0.0, "tp": 74, "fp": 0, "tn": 90, "fn": 16, "total": 180},
+        "skillfortify_openclaw": {"type": "proposed", "precision": 1.0, "recall": 1.0, "f1": 1.0, "accuracy": 1.0, "false_positive_rate": 0.0, "tp": 90, "fp": 0, "tn": 90, "fn": 0, "total": 180}
+      }
+    },
+    "attack_type_breakdown": {
+      "description": "Per-attack malicious-skill detection rates across the 13 SkillFortifyBench attack types.",
+      "weight": 0.1,
+      "primary_metric": "recall",
+      "metrics": {
+        "recall": {"higher_is_better": true, "coefficient": 1.0},
+        "detected": {"higher_is_better": true, "coefficient": 0.0},
+        "total": {"higher_is_better": true, "coefficient": 0.0}
+      },
+      "results": {
+        "skillfortify_A1": {"type": "proposed", "recall": 1.0, "detected": 30, "total": 30},
+        "skillfortify_A2": {"type": "proposed", "recall": 0.8889, "detected": 16, "total": 18},
+        "skillfortify_A3": {"type": "proposed", "recall": 1.0, "detected": 30, "total": 30},
+        "skillfortify_A4": {"type": "proposed", "recall": 1.0, "detected": 30, "total": 30},
+        "skillfortify_A5": {"type": "proposed", "recall": 1.0, "detected": 18, "total": 18},
+        "skillfortify_A6": {"type": "proposed", "recall": 1.0, "detected": 18, "total": 18},
+        "skillfortify_A7": {"type": "proposed", "recall": 1.0, "detected": 24, "total": 24},
+        "skillfortify_A8": {"type": "proposed", "recall": 0.9167, "detected": 22, "total": 24},
+        "skillfortify_A9": {"type": "proposed", "recall": 1.0, "detected": 24, "total": 24},
+        "skillfortify_A10": {"type": "proposed", "recall": 1.0, "detected": 12, "total": 12},
+        "skillfortify_A11": {"type": "proposed", "recall": 0.5, "detected": 4, "total": 8},
+        "skillfortify_A12": {"type": "proposed", "recall": 0.0, "detected": 0, "total": 8},
+        "skillfortify_A13": {"type": "proposed", "recall": 1.0, "detected": 26, "total": 26}
+      }
+    }
+  }
+}

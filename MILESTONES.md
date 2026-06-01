@@ -2,20 +2,12 @@
 
 **Current: none**
 
-<!-- Milestone levels (update "Current" above as you progress):
-  none             — just started, no meaningful progress yet
-  method_runs      — the paper's method executes end-to-end without errors
-  core_claim       — minimum experiment supports the paper's central claim
-  core_claim_plus  — core claim reproduced on additional settings
-  secondary_claims — secondary results or contributions reproduced
-  majority         — more than half of reported results reproduced
-  near_complete    — most results reproduced, only minor gaps remain
-  full             — all reported results reproduced
--->
-
 ## Progress Log
 
-<!-- Write your progress here -->
+### [2026-06-01 09:02] - none
+- Read the paper and identified SkillFortify as the actual method to reproduce: static capability inference, dangerous-pattern detection, capability violation checks, SkillFortifyBench evaluation, dependency/trust/lockfile components.
+- Cloned and vendored the upstream SkillFortify implementation under `method/skillfortify`.
+- Added wrappers for generating SkillFortifyBench, running the analyzer, writing normalized predictions, and evaluating those predictions independently.
+- Prepared a CPU smoke job to verify the method and scoring pipeline inside the reproducible container.
 
 ## Stop Justification
-- Completed at milestone `none`.

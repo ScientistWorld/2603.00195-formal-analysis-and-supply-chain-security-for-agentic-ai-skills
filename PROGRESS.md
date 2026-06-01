@@ -2,36 +2,27 @@
 
 ## What Works
 
-<!-- What has been successfully reproduced so far. -->
+- Paper analysis is complete for the core claim. The central reproducible claim is malicious-skill detection on SkillFortifyBench with a benign false-positive constraint.
+- Upstream SkillFortify code is vendored in `method/skillfortify`.
+- `method/run_skillfortify.py` runs the benchmark generator and the real SkillFortify analyzer, then writes normalized per-skill predictions.
+- `eval/score_skillfortify.py` scores prediction artifacts without importing from `method/`.
+- `scripts/reproduce.sh` runs a trivial clean baseline for sanity and the SkillFortify method, then writes `scoring/scores.json`.
 
 ## Results
 
-<!-- Reproduced numbers compared to the paper's reported numbers. -->
+- No reproduced scores yet. The next action submits a CPU test job to run the full 540-skill benchmark and compare against the paper's reported detection metrics.
+- Paper reference targets are recorded in `scoring/reference.json`: overall F1 0.9695, recall 0.9407, precision 1.0, accuracy 0.9704, false-positive rate 0.0.
 
 ## Remaining
 
-<!-- What still needs to be done to reach higher milestones. -->
+- Run the containerized smoke job to verify benchmark generation, SkillFortify analysis, evaluation, and `python validate.py --compare`.
+- If the job succeeds and scores are plausible, update `MILESTONES.md` to `core_claim`.
+- If the job fails, inspect the job logs, fix the environment or wrapper, and resubmit.
 
 ## Issues
 
-<!-- Blockers, bugs, or difficulties encountered. -->
+- A local login-node smoke run reached the generator but failed because the host Python environment lacks `PyYAML`. This is expected outside the container; `environment/setup.sh` installs the package via the upstream SkillFortify dependencies before jobs run.
 
 ## Deviations from Paper
 
-<!-- Do not edit this section unless you deviated from the paper's original setup.
-     For each deviation, document: what the paper used, what you substituted, and why.
-
-     ACCEPTABLE deviations (data/resource/scale substitutions — milestones still valid):
-       - Replaced a proprietary dataset with a public one
-       - Used a smaller model of the same architecture
-       - Scaled down training (fewer epochs, smaller batch)
-       - Used a different library for the same algorithm
-
-     UNACCEPTABLE deviations (algorithm substitutions — milestones above 'none' are void):
-       - Replaced the paper's algorithm with a fundamentally different one
-       - Wrote a generic model trained to approximate the method's outputs
-         instead of implementing the method's computational steps
-
-     The test: could someone reading your code identify which algorithm from
-     the paper you implemented? If not, you replaced the method. -->
-
+- None so far for the core detection benchmark. The job uses the paper's generated SkillFortifyBench setup and the upstream SkillFortify static analyzer.
