@@ -77,13 +77,32 @@ def _analyze(benchmark_dir: Path, output_dir: Path, threshold_name: str) -> Path
     _ensure_import_path()
 
     from skillfortify.core.analyzer import Severity, StaticAnalyzer
-    from skillfortify.parsers.registry import default_registry
+    from skillfortify.parsers.claude_skills import ClaudeSkillsParser
+    from skillfortify.parsers.mcp_config import McpConfigParser
+    from skillfortify.parsers.openclaw import OpenClawParser
 
     threshold = Severity[threshold_name.upper()]
     manifest_by_path = _load_manifest(benchmark_dir / "manifest.json")
 
     started = time.perf_counter()
-    skills = default_registry().discover(benchmark_dir / "skills")
+    skills = []
+    claude_parser = ClaudeSkillsParser()
+    mcp_parser = McpConfigParser()
+    openclaw_parser = OpenClawParser()
+    for rel_path in sorted(manifest_by_path):
+        skill_path = benchmark_dir / rel_path
+        entry = manifest_by_path[rel_path]
+        if entry["format"] == "claude":
+            skill = claude_parser._parse_file(skill_path)
+            if skill is not None:
+                skills.append(skill)
+        elif entry["format"] == "mcp":
+            skills.extend(mcp_parser.parse(skill_path.parent))
+        elif entry["format"] == "openclaw":
+            skills.extend(openclaw_parser.parse(skill_path.parents[1]))
+        else:
+            raise ValueError(f"Unsupported benchmark format: {entry['format']}")
+
     analyzer = StaticAnalyzer()
     predictions: list[dict] = []
 
@@ -120,6 +139,12 @@ def _analyze(benchmark_dir: Path, output_dir: Path, threshold_name: str) -> Path
                 "inferred_capabilities": _capabilities_to_json(result.inferred_capabilities),
                 "findings": findings,
             }
+        )
+
+    if len(predictions) != len(manifest_by_path):
+        raise RuntimeError(
+            "Parsed benchmark skill count mismatch: "
+            f"parsed {len(predictions)} skills, expected {len(manifest_by_path)} from manifest"
         )
 
     elapsed = time.perf_counter() - started

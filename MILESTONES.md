@@ -21,4 +21,9 @@
 - Replaced it with direct installation of SkillFortify's core runtime dependencies; local method source is imported by `method/run_skillfortify.py` when the workspace is mounted.
 - Resubmitting the CPU smoke job to run the full reproduction script.
 
+### [2026-06-01 09:20] - none
+- Reviewed successful job `d0f7e497-620`; it validated the container and baseline, but SkillFortify emitted zero predictions due to benchmark discovery mismatch.
+- Fixed `method/run_skillfortify.py` to parse each SkillFortifyBench manifest entry with the appropriate upstream parser before running the analyzer.
+- Hardened `eval/score_skillfortify.py` so empty prediction artifacts fail instead of producing misleading zero-row scores.
+
 ## Stop Justification

@@ -84,6 +84,9 @@ def main() -> int:
     args = parser.parse_args()
 
     inferred_method, rows, payload = _load_predictions(args.predictions)
+    if not rows:
+        raise ValueError(f"No prediction rows found in {args.predictions}")
+
     method_name = args.method_name or inferred_method
     overall = _classification_metrics(rows)
 
