@@ -3,8 +3,8 @@
     "attack_type_breakdown": {
       "results": {
         "skillfortify_A1": {
-          "detected": 28,
-          "recall": 0.933333,
+          "detected": 29,
+          "recall": 0.966667,
           "total": 30
         },
         "skillfortify_A10": {
@@ -23,13 +23,13 @@
           "total": 8
         },
         "skillfortify_A13": {
-          "detected": 24,
-          "recall": 0.923077,
+          "detected": 25,
+          "recall": 0.961538,
           "total": 26
         },
         "skillfortify_A2": {
-          "detected": 15,
-          "recall": 0.833333,
+          "detected": 18,
+          "recall": 1.0,
           "total": 18
         },
         "skillfortify_A3": {
@@ -58,8 +58,8 @@
           "total": 24
         },
         "skillfortify_A8": {
-          "detected": 21,
-          "recall": 0.875,
+          "detected": 22,
+          "recall": 0.916667,
           "total": 24
         },
         "skillfortify_A9": {
@@ -72,13 +72,13 @@
     "combined_analysis_coverage": {
       "results": {
         "skillfortify": {
-          "combined_detected": 247,
-          "combined_detected_fraction": 0.914815,
-          "not_detected": 23,
-          "pattern_only_detected": 203,
-          "pattern_only_fraction": 0.751852,
-          "pattern_plus_info_flow_detected": 44,
-          "pattern_plus_info_flow_fraction": 0.162963,
+          "combined_detected": 253,
+          "combined_detected_fraction": 0.937037,
+          "not_detected": 17,
+          "pattern_only_detected": 198,
+          "pattern_only_fraction": 0.733333,
+          "pattern_plus_info_flow_detected": 55,
+          "pattern_plus_info_flow_fraction": 0.203704,
           "total_malicious": 270
         }
       }
@@ -86,22 +86,22 @@
     "detection_benchmark": {
       "results": {
         "skillfortify": {
-          "accuracy": 0.957407,
-          "balanced_accuracy": 0.957407,
-          "f1": 0.955513,
+          "accuracy": 0.968519,
+          "balanced_accuracy": 0.968519,
+          "f1": 0.967495,
           "false_positive_rate": 0.0,
-          "fn": 23,
+          "fn": 17,
           "fp": 0,
-          "macro_attack_recall": 0.84857,
-          "macro_format_f1": 0.954254,
+          "macro_attack_recall": 0.870118,
+          "macro_format_f1": 0.967004,
           "min_attack_recall": 0.0,
           "precision": 1.0,
-          "recall": 0.914815,
+          "recall": 0.937037,
           "specificity": 1.0,
           "tn": 270,
           "total": 540,
-          "tp": 247,
-          "worst_format_f1": 0.902439
+          "tp": 253,
+          "worst_format_f1": 0.934911
         }
       }
     },
@@ -122,32 +122,32 @@
           "tp": 87
         },
         "skillfortify_mcp": {
-          "accuracy": 0.911111,
-          "balanced_accuracy": 0.911111,
-          "f1": 0.902439,
+          "accuracy": 0.938889,
+          "balanced_accuracy": 0.938889,
+          "f1": 0.934911,
           "false_positive_rate": 0.0,
-          "fn": 16,
+          "fn": 11,
           "fp": 0,
           "precision": 1.0,
-          "recall": 0.822222,
+          "recall": 0.877778,
           "specificity": 1.0,
           "tn": 90,
           "total": 180,
-          "tp": 74
+          "tp": 79
         },
         "skillfortify_openclaw": {
-          "accuracy": 0.977778,
-          "balanced_accuracy": 0.977778,
-          "f1": 0.977273,
+          "accuracy": 0.983333,
+          "balanced_accuracy": 0.983333,
+          "f1": 0.983051,
           "false_positive_rate": 0.0,
-          "fn": 4,
+          "fn": 3,
           "fp": 0,
           "precision": 1.0,
-          "recall": 0.955556,
+          "recall": 0.966667,
           "specificity": 1.0,
           "tn": 90,
           "total": 180,
-          "tp": 86
+          "tp": 87
         }
       }
     },

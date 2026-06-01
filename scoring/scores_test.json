@@ -75,10 +75,10 @@
           "combined_detected": 126,
           "combined_detected_fraction": 0.933333,
           "not_detected": 9,
-          "pattern_only_detected": 105,
-          "pattern_only_fraction": 0.777778,
-          "pattern_plus_info_flow_detected": 21,
-          "pattern_plus_info_flow_fraction": 0.155556,
+          "pattern_only_detected": 100,
+          "pattern_only_fraction": 0.740741,
+          "pattern_plus_info_flow_detected": 26,
+          "pattern_plus_info_flow_fraction": 0.192593,
           "total_malicious": 135
         }
       }
@@ -178,7 +178,7 @@
           "decayed_score_90_days": 0.541984,
           "monotonic_violations": 0,
           "monotonicity_rate": 1.0,
-          "weight_sensitivity_mean_cv": 0.303077
+          "weight_sensitivity_mean_cv": 0.078837
         }
       }
     }
