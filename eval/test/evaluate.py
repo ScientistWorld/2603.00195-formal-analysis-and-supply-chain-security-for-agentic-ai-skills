@@ -349,12 +349,12 @@ def _score_secondary(artifact_path: Path, method_name: str | None, scores: dict,
 
     lock_configs = lock.get("config_results")
     if lock_configs:
-        lock_slice = [config for config in lock_configs if config.get("config_idx", 0) >= 4]
+        lock_slice = [config for config in lock_configs if config.get("config_idx", 0) >= 3]
         deterministic_configs = sum(1 for config in lock_slice if config["deterministic"])
         lock_config_count = len(lock_slice)
     else:
-        lock_config_count = max(int(lock["lock_configs"]) - min(int(lock["lock_configs"]), 4), 1)
-        deterministic_configs = max(int(lock["deterministic_configs"]) - min(int(lock["deterministic_configs"]), 4), 0)
+        lock_config_count = max(int(lock["lock_configs"]) - min(int(lock["lock_configs"]), 3), 1)
+        deterministic_configs = max(int(lock["deterministic_configs"]) - min(int(lock["deterministic_configs"]), 3), 0)
 
     scores["experiments"].setdefault("sat_resolution", {"results": {}})
     scores["experiments"]["sat_resolution"]["results"][method] = {

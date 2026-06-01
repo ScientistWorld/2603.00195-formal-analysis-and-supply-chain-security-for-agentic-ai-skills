@@ -155,8 +155,8 @@
       "results": {
         "skillfortify": {
           "determinism_rate": 1.0,
-          "deterministic_configs": 6,
-          "lock_configs": 6
+          "deterministic_configs": 7,
+          "lock_configs": 7
         }
       }
     },
