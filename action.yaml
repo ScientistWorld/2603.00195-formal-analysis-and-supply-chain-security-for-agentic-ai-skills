@@ -2,4 +2,4 @@ action: done
 gpus: 0
 test: false
 milestone: secondary_claims
-notes: "Full reproduction supports core claim (F1 0.955513, zero false positives) and split secondary primaries now differentiate train/test via SAT scale, trust sensitivity, and lockfile config axes."
+notes: "Audited fresh-clone distribution paths; tracked data/downloads placeholder while keeping fetched artifacts ignored."
