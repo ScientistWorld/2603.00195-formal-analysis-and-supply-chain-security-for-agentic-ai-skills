@@ -138,7 +138,7 @@
     "trust_algebra": {
       "description": "Trust-score algebra monotonicity, weight sensitivity, and exponential decay properties from the paper's trust evaluation.",
       "weight": 0.1,
-      "primary_metric": "monotonicity_rate",
+      "primary_metric": "weight_sensitivity_mean_cv",
       "metrics": {
         "monotonicity_rate": {"higher_is_better": true, "coefficient": 1.0, "description": "Fraction of positive-evidence trust updates that preserve monotonicity."},
         "monotonic_violations": {"higher_is_better": false, "coefficient": -1.0, "description": "Count of positive-evidence trust updates that reduce trust."},
@@ -162,7 +162,7 @@
     "lockfile_determinism": {
       "description": "Deterministic lockfile serialization across repeated equivalent resolutions.",
       "weight": 0.05,
-      "primary_metric": "determinism_rate",
+      "primary_metric": "deterministic_configs",
       "metrics": {
         "determinism_rate": {"higher_is_better": true, "coefficient": 1.0, "description": "Fraction of equivalent dependency inputs producing byte-identical lock artifacts."},
         "deterministic_configs": {"higher_is_better": true, "coefficient": 0.5, "description": "Count of lockfile configurations that serialize deterministically."},

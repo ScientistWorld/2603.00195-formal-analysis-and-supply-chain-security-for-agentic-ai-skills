@@ -1,5 +1,5 @@
-action: submit
+action: done
 gpus: 0
 test: false
 milestone: secondary_claims
-notes: "Run full packaged reproduction and validate compare; existing scores support core claim with F1 0.955513 and zero false positives plus secondary claims."
+notes: "Full reproduction supports core claim (F1 0.955513, zero false positives) and split secondary primaries now differentiate train/test via SAT scale, trust sensitivity, and lockfile config axes."

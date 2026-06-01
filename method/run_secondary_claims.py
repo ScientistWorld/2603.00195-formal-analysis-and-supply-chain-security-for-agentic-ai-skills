@@ -34,7 +34,7 @@ def _strip_timestamp(text: str) -> str:
     return TIMESTAMP_RE.sub('"generated_at": "STRIPPED"', text)
 
 
-def _run_sat_resolution() -> dict:
+def _resolve_chain(graph_nodes: int) -> dict:
     from skillfortify.core.dependency import (
         AgentDependencyGraph,
         DependencyResolver,
@@ -44,7 +44,7 @@ def _run_sat_resolution() -> dict:
     )
 
     graph = AgentDependencyGraph()
-    for idx in range(1000):
+    for idx in range(graph_nodes):
         deps = []
         if idx > 0:
             deps.append(SkillDependency(f"skill-{idx - 1:04d}", VersionConstraint(">=1.0.0")))
@@ -61,7 +61,7 @@ def _run_sat_resolution() -> dict:
     resolution = DependencyResolver(
         graph,
         allowed_capabilities=allowed,
-        requirements={"skill-0999": VersionConstraint("*")},
+        requirements={f"skill-{graph_nodes - 1:04d}": VersionConstraint("*")},
     ).resolve()
     capability_violations = 0
     if resolution.success:
@@ -76,6 +76,14 @@ def _run_sat_resolution() -> dict:
         "installed_count": len(resolution.installed),
         "capability_bound_violations": capability_violations,
         "conflicts": resolution.conflicts,
+    }
+
+
+def _run_sat_resolution() -> dict:
+    scale_checks = [_resolve_chain(graph_nodes) for graph_nodes in (250, 500, 750, 1000)]
+    return {
+        **scale_checks[-1],
+        "scale_checks": scale_checks,
     }
 
 
@@ -143,6 +151,7 @@ def _run_trust_checks() -> dict:
         "weight_sensitivity_mean_cv": statistics.mean(cvs),
         "weight_sensitivity_min_cv": min(cvs),
         "weight_sensitivity_max_cv": max(cvs),
+        "weight_sensitivity_cvs": cvs,
         "decay_rate": engine.decay_rate,
         "decay_half_life_days": half_life_days,
         "decayed_score_90_days": score_90.effective_score,
@@ -154,6 +163,7 @@ def _run_lockfile_checks() -> dict:
     from skillfortify.core.lockfile import Lockfile, LockedSkill
 
     deterministic = 0
+    config_results = []
     for config_idx in range(10):
         skills = [
             LockedSkill(
@@ -176,13 +186,22 @@ def _run_lockfile_checks() -> dict:
             forward.add_skill(skill)
         for skill in reversed(skills):
             reverse.add_skill(skill)
-        if _strip_timestamp(forward.to_json()) == _strip_timestamp(reverse.to_json()):
+        is_deterministic = _strip_timestamp(forward.to_json()) == _strip_timestamp(reverse.to_json())
+        if is_deterministic:
             deterministic += 1
+        config_results.append(
+            {
+                "config_idx": config_idx,
+                "deterministic": is_deterministic,
+                "skill_count": len(skills),
+            }
+        )
 
     return {
         "lock_configs": 10,
         "deterministic_configs": deterministic,
         "determinism_rate": deterministic / 10,
+        "config_results": config_results,
     }
 
 
