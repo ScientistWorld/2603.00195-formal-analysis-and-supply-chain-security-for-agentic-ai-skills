@@ -16,4 +16,9 @@
 
 set -e
 
-uv pip install --system -e '/home/user/method/skillfortify[all]'
+uv pip install --system \
+    'click>=8.1' \
+    'rich>=13.0' \
+    'cyclonedx-python-lib>=7.0' \
+    'pyyaml>=6.0' \
+    'httpx>=0.27'

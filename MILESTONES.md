@@ -16,4 +16,9 @@
 - Moved the benchmark artifacts into tracked `data/skillfortifybench` so evaluation and baselines can use method-agnostic data.
 - Verified the reference schema, import separation, and trivial baseline evaluation locally; full SkillFortify scoring still requires the container dependencies and is being submitted as a CPU job.
 
+### [2026-06-01 09:12] - none
+- Fixed the container setup failure by removing the editable workspace install from `environment/setup.sh`.
+- Replaced it with direct installation of SkillFortify's core runtime dependencies; local method source is imported by `method/run_skillfortify.py` when the workspace is mounted.
+- Resubmitting the CPU smoke job to run the full reproduction script.
+
 ## Stop Justification
