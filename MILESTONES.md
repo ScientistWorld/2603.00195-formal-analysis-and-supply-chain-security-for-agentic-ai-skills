@@ -10,4 +10,10 @@
 - Added wrappers for generating SkillFortifyBench, running the analyzer, writing normalized predictions, and evaluating those predictions independently.
 - Prepared a CPU smoke job to verify the method and scoring pipeline inside the reproducible container.
 
+### [2026-06-01 09:05] - none
+- Audited the existing workspace and confirmed the method wrapper calls the real SkillFortify static analyzer rather than a surrogate model.
+- Found and fixed a separation issue where the baseline path could call method code to generate labels.
+- Moved the benchmark artifacts into tracked `data/skillfortifybench` so evaluation and baselines can use method-agnostic data.
+- Verified the reference schema, import separation, and trivial baseline evaluation locally; full SkillFortify scoring still requires the container dependencies and is being submitted as a CPU job.
+
 ## Stop Justification

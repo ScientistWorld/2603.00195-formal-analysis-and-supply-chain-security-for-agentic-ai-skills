@@ -4,7 +4,8 @@
 
 - Paper analysis is complete for the core claim. The central reproducible claim is malicious-skill detection on SkillFortifyBench with a benign false-positive constraint.
 - Upstream SkillFortify code is vendored in `method/skillfortify`.
-- `method/run_skillfortify.py` runs the benchmark generator and the real SkillFortify analyzer, then writes normalized per-skill predictions.
+- `data/skillfortifybench` contains the tracked 540-skill benchmark artifacts used by all methods and baselines.
+- `method/run_skillfortify.py` runs the real SkillFortify analyzer over the tracked benchmark, then writes normalized per-skill predictions.
 - `eval/score_skillfortify.py` scores prediction artifacts without importing from `method/`.
 - `scripts/reproduce.sh` runs a trivial clean baseline for sanity and the SkillFortify method, then writes `scoring/scores.json`.
 
@@ -22,7 +23,8 @@
 ## Issues
 
 - A local login-node smoke run reached the generator but failed because the host Python environment lacks `PyYAML`. This is expected outside the container; `environment/setup.sh` installs the package via the upstream SkillFortify dependencies before jobs run.
+- Audit issue fixed on 2026-06-01: the baseline script previously used the method wrapper to generate the benchmark if labels were missing. The benchmark is now tracked under `data/skillfortifybench`, and the baseline exits if that method-agnostic data is absent.
 
 ## Deviations from Paper
 
-- None so far for the core detection benchmark. The job uses the paper's generated SkillFortifyBench setup and the upstream SkillFortify static analyzer.
+- None so far for the core detection benchmark. The job uses the paper's generated SkillFortifyBench artifacts and the upstream SkillFortify static analyzer.

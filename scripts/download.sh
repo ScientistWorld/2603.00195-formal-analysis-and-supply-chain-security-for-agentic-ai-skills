@@ -19,5 +19,5 @@ set -e
 
 cd /home/user
 
-mkdir -p data/downloads data/generated checkpoints
-echo "No external datasets or model weights are required; SkillFortifyBench is generated from committed code."
+mkdir -p data/downloads checkpoints
+echo "No external datasets or model weights are required; SkillFortifyBench artifacts are tracked under data/skillfortifybench."

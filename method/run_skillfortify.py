@@ -139,7 +139,7 @@ def _analyze(benchmark_dir: Path, output_dir: Path, threshold_name: str) -> Path
 
 def main() -> int:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--benchmark-dir", type=Path, default=WORKSPACE / "data" / "generated" / "skillfortifybench")
+    parser.add_argument("--benchmark-dir", type=Path, default=WORKSPACE / "data" / "skillfortifybench")
     parser.add_argument("--output-dir", type=Path, default=WORKSPACE / "outputs" / "skillfortify")
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--threshold", default="medium", choices=["low", "medium", "high", "critical"])

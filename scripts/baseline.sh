@@ -17,16 +17,14 @@ set -e
 
 cd /home/user
 
-if [ ! -f data/generated/skillfortifybench/manifest.json ]; then
-  python method/run_skillfortify.py \
-    --benchmark-dir data/generated/skillfortifybench \
-    --output-dir outputs/skillfortify \
-    --threshold medium
+if [ ! -f data/skillfortifybench/manifest.json ]; then
+  echo "Missing data/skillfortifybench/manifest.json; run scripts/download.sh or restore tracked data." >&2
+  exit 2
 fi
 
 mkdir -p outputs/baseline
 python baseline/always_clean.py \
-  --manifest data/generated/skillfortifybench/manifest.json \
+  --manifest data/skillfortifybench/manifest.json \
   --output outputs/baseline/predictions.json
 
 bash scripts/evaluate.sh \

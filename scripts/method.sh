@@ -13,7 +13,7 @@ cd /home/user
 mkdir -p outputs/skillfortify
 
 python method/run_skillfortify.py \
-  --benchmark-dir data/generated/skillfortifybench \
+  --benchmark-dir data/skillfortifybench \
   --output-dir outputs/skillfortify \
   --threshold medium
 
