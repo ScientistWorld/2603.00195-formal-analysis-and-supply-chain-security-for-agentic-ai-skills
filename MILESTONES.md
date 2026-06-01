@@ -17,4 +17,4 @@
 - `python validate.py --compare` passed with all six experiments represented in `scoring/scores.json`.
 
 ## Stop Justification
-- Completed at milestone `secondary_claims`. The remaining paper material is mostly full paper breadth and wall-clock timing, which this gym intentionally avoids scoring directly because hardware timing is not portable.
+- Completed at milestone `secondary_claims`.
