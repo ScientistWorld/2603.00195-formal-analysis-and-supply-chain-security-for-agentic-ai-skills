@@ -2,4 +2,4 @@ action: done
 gpus: 0
 test: false
 milestone: secondary_claims
-notes: "Audited fresh-clone distribution paths; tracked data/downloads placeholder while keeping fetched artifacts ignored."
+notes: "Final integrity audit passed: validation succeeds, eval is method-independent, scoring targets are consistent, and reproduction remains at secondary_claims."
