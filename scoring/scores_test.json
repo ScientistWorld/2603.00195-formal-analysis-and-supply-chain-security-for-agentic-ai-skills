@@ -1,0 +1,191 @@
+{
+  "experiments": {
+    "attack_type_breakdown": {
+      "results": {
+        "skillfortify_A1": {
+          "detected": 14,
+          "recall": 0.933333,
+          "total": 15
+        },
+        "skillfortify_A10": {
+          "detected": 6,
+          "recall": 1.0,
+          "total": 6
+        },
+        "skillfortify_A11": {
+          "detected": 2,
+          "recall": 0.5,
+          "total": 4
+        },
+        "skillfortify_A12": {
+          "detected": 0,
+          "recall": 0.0,
+          "total": 4
+        },
+        "skillfortify_A13": {
+          "detected": 12,
+          "recall": 0.923077,
+          "total": 13
+        },
+        "skillfortify_A2": {
+          "detected": 9,
+          "recall": 1.0,
+          "total": 9
+        },
+        "skillfortify_A3": {
+          "detected": 15,
+          "recall": 1.0,
+          "total": 15
+        },
+        "skillfortify_A4": {
+          "detected": 15,
+          "recall": 1.0,
+          "total": 15
+        },
+        "skillfortify_A5": {
+          "detected": 9,
+          "recall": 1.0,
+          "total": 9
+        },
+        "skillfortify_A6": {
+          "detected": 9,
+          "recall": 1.0,
+          "total": 9
+        },
+        "skillfortify_A7": {
+          "detected": 12,
+          "recall": 1.0,
+          "total": 12
+        },
+        "skillfortify_A8": {
+          "detected": 11,
+          "recall": 0.916667,
+          "total": 12
+        },
+        "skillfortify_A9": {
+          "detected": 12,
+          "recall": 1.0,
+          "total": 12
+        },
+        "skillfortify_benign": {
+          "detected": 0,
+          "recall": 0.0,
+          "total": 0
+        }
+      }
+    },
+    "combined_analysis_coverage": {
+      "results": {
+        "skillfortify": {
+          "combined_detected": 126,
+          "combined_detected_fraction": 0.933333,
+          "not_detected": 9,
+          "pattern_only_detected": 105,
+          "pattern_only_fraction": 0.777778,
+          "pattern_plus_info_flow_detected": 21,
+          "pattern_plus_info_flow_fraction": 0.155556,
+          "total_malicious": 135
+        }
+      }
+    },
+    "detection_benchmark": {
+      "results": {
+        "skillfortify": {
+          "accuracy": 0.966667,
+          "balanced_accuracy": 0.966667,
+          "f1": 0.965517,
+          "false_positive_rate": 0.0,
+          "fn": 9,
+          "fp": 0,
+          "macro_attack_recall": 0.86716,
+          "macro_format_f1": 0.964869,
+          "min_attack_recall": 0.0,
+          "precision": 1.0,
+          "recall": 0.933333,
+          "specificity": 1.0,
+          "tn": 135,
+          "total": 270,
+          "tp": 126,
+          "worst_format_f1": 0.928571
+        }
+      }
+    },
+    "format_breakdown": {
+      "results": {
+        "skillfortify_claude": {
+          "accuracy": 0.977778,
+          "balanced_accuracy": 0.977778,
+          "f1": 0.977273,
+          "false_positive_rate": 0.0,
+          "fn": 2,
+          "fp": 0,
+          "precision": 1.0,
+          "recall": 0.955556,
+          "specificity": 1.0,
+          "tn": 45,
+          "total": 90,
+          "tp": 43
+        },
+        "skillfortify_mcp": {
+          "accuracy": 0.933333,
+          "balanced_accuracy": 0.933333,
+          "f1": 0.928571,
+          "false_positive_rate": 0.0,
+          "fn": 6,
+          "fp": 0,
+          "precision": 1.0,
+          "recall": 0.866667,
+          "specificity": 1.0,
+          "tn": 45,
+          "total": 90,
+          "tp": 39
+        },
+        "skillfortify_openclaw": {
+          "accuracy": 0.988889,
+          "balanced_accuracy": 0.988889,
+          "f1": 0.988764,
+          "false_positive_rate": 0.0,
+          "fn": 1,
+          "fp": 0,
+          "precision": 1.0,
+          "recall": 0.977778,
+          "specificity": 1.0,
+          "tn": 45,
+          "total": 90,
+          "tp": 44
+        }
+      }
+    },
+    "lockfile_determinism": {
+      "results": {
+        "skillfortify": {
+          "determinism_rate": 1.0,
+          "deterministic_configs": 10,
+          "lock_configs": 10
+        }
+      }
+    },
+    "sat_resolution": {
+      "results": {
+        "skillfortify": {
+          "capability_bound_violations": 0,
+          "installed_count": 1000,
+          "max_graph_nodes_resolved": 1000,
+          "resolution_success": 1
+        }
+      }
+    },
+    "trust_algebra": {
+      "results": {
+        "skillfortify": {
+          "decay_half_life_days": 138.629,
+          "decayed_score_180_days": 0.345584,
+          "decayed_score_90_days": 0.541984,
+          "monotonic_violations": 0,
+          "monotonicity_rate": 1.0,
+          "weight_sensitivity_mean_cv": 0.10479
+        }
+      }
+    }
+  }
+}
