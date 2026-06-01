@@ -5,4 +5,4 @@ action: submit
 gpus: 0
 test: true
 milestone: none
-notes: "Retry after manifest parsing fix: run scripts/reproduce.sh, require non-empty SkillFortify predictions for all 540 benchmark entries, score outputs, and validate against reference metrics."
+notes: "Retry after direct manifest-file parsing fix: run scripts/reproduce.sh, require SkillFortify predictions for all 540 benchmark entries, score outputs, and validate against reference metrics."
