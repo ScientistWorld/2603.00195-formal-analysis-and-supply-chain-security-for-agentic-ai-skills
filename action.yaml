@@ -2,4 +2,4 @@ action: done
 gpus: 0
 test: false
 milestone: secondary_claims
-notes: "Final integrity audit passed: validation succeeds, eval is method-independent, scoring targets are consistent, and reproduction remains at secondary_claims."
+notes: "Final verification passed; documentation scrubbed for method-agnostic clarity and gym is ready at secondary_claims."

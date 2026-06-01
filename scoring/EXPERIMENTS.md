@@ -14,7 +14,7 @@ This experiment reports recall for each malicious attack family. It helps future
 
 ## combined_analysis_coverage
 
-This experiment reports how much malicious-skill coverage comes from combined static-analysis evidence. It is included because the paper claims that multiple analysis signals reinforce the main detection result.
+This experiment reports how much malicious-skill coverage is supported by multiple independently reported evidence categories. It is included because the paper claims that cross-evidence support reinforces the main detection result.
 
 ## sat_resolution
 

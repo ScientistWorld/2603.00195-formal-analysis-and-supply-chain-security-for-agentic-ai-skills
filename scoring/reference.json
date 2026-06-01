@@ -88,16 +88,16 @@
       }
     },
     "combined_analysis_coverage": {
-      "description": "Coverage contribution from combined pattern-matching and information-flow analysis on malicious SkillFortifyBench examples.",
+      "description": "Coverage contribution from single-evidence and multi-evidence findings on malicious SkillFortifyBench examples.",
       "weight": 0.02,
       "primary_metric": "combined_detected_fraction",
       "metrics": {
         "combined_detected_fraction": {"higher_is_better": true, "coefficient": 1.0, "description": "Fraction of malicious skills detected by any reported analysis evidence."},
-        "pattern_plus_info_flow_fraction": {"higher_is_better": true, "coefficient": 0.0, "description": "Fraction of malicious skills reported with both pattern and information-flow findings."},
-        "pattern_only_fraction": {"higher_is_better": true, "coefficient": 0.0, "description": "Fraction of malicious skills reported with pattern-only findings."},
+        "pattern_plus_info_flow_fraction": {"higher_is_better": true, "coefficient": 0.0, "description": "Fraction of malicious skills reported with multiple evidence categories."},
+        "pattern_only_fraction": {"higher_is_better": true, "coefficient": 0.0, "description": "Fraction of malicious skills reported with a single evidence category."},
         "not_detected": {"higher_is_better": false, "coefficient": -0.5, "description": "Count of malicious skills missed in the slice."},
-        "pattern_only_detected": {"higher_is_better": true, "coefficient": 0.0, "description": "Count of malicious skills reported with pattern-only findings."},
-        "pattern_plus_info_flow_detected": {"higher_is_better": true, "coefficient": 0.0, "description": "Count of malicious skills reported with both pattern and information-flow findings."},
+        "pattern_only_detected": {"higher_is_better": true, "coefficient": 0.0, "description": "Count of malicious skills reported with a single evidence category."},
+        "pattern_plus_info_flow_detected": {"higher_is_better": true, "coefficient": 0.0, "description": "Count of malicious skills reported with multiple evidence categories."},
         "combined_detected": {"higher_is_better": true, "coefficient": 0.0, "description": "Count of malicious skills detected by any reported analysis evidence."},
         "total_malicious": {"higher_is_better": true, "coefficient": 0.0, "description": "Number of malicious skills scored in the slice."}
       },

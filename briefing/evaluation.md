@@ -37,7 +37,7 @@ Primary target numbers from the paper:
 - Confusion matrix target: TP = 254, FP = 0, TN = 270, FN = 16.
 - False positive rate on benign skills: 0.00% with 95% Wilson CI [0.0%, 1.4%].
 - Per-format F1: Claude Code 100.00%, MCP Server 90.24%, OpenClaw 100.00%.
-- Combined analysis coverage on malicious examples: 246 pattern-only detections, 8 detections supported by both pattern matching and information-flow evidence, and 16 undetected examples.
+- Combined evidence coverage on malicious examples: 246 detections with one evidence category, 8 detections supported by multiple evidence categories, and 16 undetected examples.
 - Dependency resolution: 1,000-skill graph with successful constraint satisfaction and no capability-bound violations. The paper reports 0.0924 s, but this gym scores graph size and correctness rather than wall-clock time.
 - Lockfile determinism: 100% across repeated runs.
 - End-to-end full benchmark scan: one prediction for each of the 540 benchmark skills. The paper reports 1.378 s, but wall-clock speed is not used as a score because hardware varies across jobs.
@@ -63,7 +63,7 @@ Minimum success thresholds used by the paper:
 
 - Detection F1 above 90%.
 - False positive rate below 5%.
-- Any positive added detection coverage from a multi-signal or cross-evidence analysis beyond a single local detector.
+- Any positive added detection coverage from multiple independently reported evidence signals beyond a single local signal.
 - Successful 1,000-skill dependency resolution with no capability-bound violations.
 - Lockfile or deployment-record determinism at 100%.
 - Full 540-skill scan coverage.
@@ -81,7 +81,7 @@ For detection, run the candidate system once over the full benchmark with fixed 
 
 For false positive evaluation, isolate the 270 benign skills and report how many receive a malicious prediction under the same threshold. Do not tune the threshold on the benign subset after seeing results.
 
-For combined-analysis coverage, inspect only the candidate's prediction artifact and count malicious examples with pattern-only evidence, examples with both pattern-matching and information-flow evidence, and undetected malicious examples. The evaluator should not rerun or import method code to compute those categories.
+For combined-analysis coverage, inspect only the candidate's prediction artifact and count malicious examples with one evidence category, examples supported by multiple evidence categories, and undetected malicious examples. The evaluator should not rerun or import method code to compute those categories.
 
 For dependency scalability, generate synthetic dependency graphs with 10, 50, 100, 200, 500, and 1,000 skills. Include randomized but seeded version constraints, dependency edges, conflicts, and security constraints. Score the largest graph size resolved correctly, the installed count, resolution success, and capability-bound violations.
 
