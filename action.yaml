@@ -1,9 +1,4 @@
-# This iteration writes files only — do NOT submit compute jobs.
-# Once you set action to 'done', STOP immediately.
-# Do NOT sleep, poll, or wait. The system reads this file
-# only after your turn ends.
-action: done
+action: submit
 gpus: 0
 test: false
-milestone: secondary_claims
-notes: "Improvements: added specificity/balanced accuracy and subgroup robustness metrics, required complete method artifacts for default split scoring, reduced reward for gameable reported finding labels, and documented runtime concerns. Notes: secondary/global artifact scores remain less split-sensitive than SkillFortifyBench classification."
+notes: "Run evaluate_train.sh and evaluate_test.sh against complete existing outputs; populate split score files for inspection."
