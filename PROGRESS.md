@@ -11,15 +11,16 @@
 
 ## Results
 
-- The first containerized smoke job completed but produced invalid SkillFortify scores: the method wrapper emitted zero predictions because parser discovery did not match SkillFortifyBench's stored file layout.
-- No valid reproduced SkillFortify scores yet. The next action submits a CPU test job to run the fixed parser path over all 540 manifest entries and compare against the paper's reported detection metrics.
+- Valid reproduced SkillFortify scores are in `scoring/scores.json` from job `78ea36c9-f91`.
+- Overall SkillFortifyBench result: precision 1.000, recall 0.914815, F1 0.955513, accuracy 0.957407, false-positive rate 0.000, TP 247, FP 0, TN 270, FN 23, total 540.
+- Trivial clean baseline sanity check: F1 0.0, recall 0.0, accuracy 0.5, false-positive rate 0.0.
+- Paper reference target for the main result: F1 0.9695, recall 0.9407, precision 1.0, accuracy 0.9704, false-positive rate 0.0. The reproduction is slightly lower recall but preserves the key zero-false-positive constraint and strongly beats the trivial baseline.
+- Format breakdown reproduced: Claude F1 0.983051, MCP F1 0.902439, OpenClaw F1 0.977273. The MCP number exactly matches the paper's reported MCP F1.
 - Paper reference targets are recorded in `scoring/reference.json`: overall F1 0.9695, recall 0.9407, precision 1.0, accuracy 0.9704, false-positive rate 0.0.
 
 ## Remaining
 
-- Run the containerized smoke job to verify SkillFortify analysis over all manifest entries, evaluation, and `python validate.py --compare`.
-- If the job succeeds and scores are plausible, update `MILESTONES.md` to `core_claim`.
-- If the job fails, inspect the job logs, fix the environment or wrapper, and resubmit.
+- Higher milestones would require broader reproduction of paper components beyond the benchmark detection suite, such as deeper dependency-resolution or lockfile/trust workflows. The reusable gym for the main empirical claim is complete.
 
 ## Issues
 

@@ -1,6 +1,6 @@
 # Reproduction Milestones
 
-**Current: none**
+**Current: core_claim_plus**
 
 ## Progress Log
 
@@ -30,5 +30,10 @@
 - Reviewed failed job `0af99751-e0b`; the wrapper parsed 360/540 skills, so the fix partially worked but still skipped a full benchmark format.
 - Removed remaining directory-layout assumptions by parsing each manifest file directly with the upstream format-specific parser.
 - Added per-format mismatch diagnostics before resubmitting.
+
+### [2026-06-01 09:32] - core_claim_plus
+- Job `78ea36c9-f91` completed successfully and analyzed all 540 SkillFortifyBench entries.
+- Reproduced the core detection claim with precision 1.000, recall 0.914815, F1 0.955513, accuracy 0.957407, and false-positive rate 0.000.
+- Reproduced additional breakdowns by format and attack family; MCP format exactly matches the paper's reported F1 0.902439, and all measured false-positive rates remain zero.
 
 ## Stop Justification
