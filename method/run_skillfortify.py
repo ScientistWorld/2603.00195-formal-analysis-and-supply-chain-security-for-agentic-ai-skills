@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+from collections import Counter
 import json
 import os
 import subprocess
@@ -97,9 +98,11 @@ def _analyze(benchmark_dir: Path, output_dir: Path, threshold_name: str) -> Path
             if skill is not None:
                 skills.append(skill)
         elif entry["format"] == "mcp":
-            skills.extend(mcp_parser.parse(skill_path.parent))
+            skills.extend(mcp_parser._parse_config(skill_path))
         elif entry["format"] == "openclaw":
-            skills.extend(openclaw_parser.parse(skill_path.parents[1]))
+            skill = openclaw_parser._parse_file(skill_path)
+            if skill is not None:
+                skills.append(skill)
         else:
             raise ValueError(f"Unsupported benchmark format: {entry['format']}")
 
@@ -142,9 +145,13 @@ def _analyze(benchmark_dir: Path, output_dir: Path, threshold_name: str) -> Path
         )
 
     if len(predictions) != len(manifest_by_path):
+        parsed_by_format = Counter(row["format"] for row in predictions)
+        expected_by_format = Counter(entry["format"] for entry in manifest_by_path.values())
         raise RuntimeError(
             "Parsed benchmark skill count mismatch: "
-            f"parsed {len(predictions)} skills, expected {len(manifest_by_path)} from manifest"
+            f"parsed {len(predictions)} skills, expected {len(manifest_by_path)} from manifest; "
+            f"parsed_by_format={dict(parsed_by_format)}, "
+            f"expected_by_format={dict(expected_by_format)}"
         )
 
     elapsed = time.perf_counter() - started

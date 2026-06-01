@@ -27,6 +27,7 @@
 - Audit issue fixed on 2026-06-01: the baseline script previously used the method wrapper to generate the benchmark if labels were missing. The benchmark is now tracked under `data/skillfortifybench`, and the baseline exits if that method-agnostic data is absent.
 - Environment setup failed once on 2026-06-01 because `setup.sh` attempted an editable install from `/home/user/method/skillfortify`, but the setup phase cannot see that workspace path. `setup.sh` now installs the needed runtime dependencies directly from PyPI and the method wrapper imports the local source tree at job runtime.
 - Smoke job `d0f7e497-620` showed that upstream registry discovery returns zero skills for the benchmark root. The wrapper now parses each manifest entry with the matching upstream Claude, MCP, or OpenClaw parser, and evaluation now errors on empty prediction files instead of accepting zero-row scores.
+- Smoke job `0af99751-e0b` parsed 360 of 540 skills, confirming the manifest path is active but one format was still skipped by directory-level parser assumptions. The wrapper now parses every manifest file directly with the upstream per-format file parser/config parser and reports per-format counts on mismatch.
 
 ## Deviations from Paper
 

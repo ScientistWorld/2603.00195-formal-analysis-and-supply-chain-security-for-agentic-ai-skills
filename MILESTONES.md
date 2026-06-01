@@ -26,4 +26,9 @@
 - Fixed `method/run_skillfortify.py` to parse each SkillFortifyBench manifest entry with the appropriate upstream parser before running the analyzer.
 - Hardened `eval/score_skillfortify.py` so empty prediction artifacts fail instead of producing misleading zero-row scores.
 
+### [2026-06-01 09:26] - none
+- Reviewed failed job `0af99751-e0b`; the wrapper parsed 360/540 skills, so the fix partially worked but still skipped a full benchmark format.
+- Removed remaining directory-layout assumptions by parsing each manifest file directly with the upstream format-specific parser.
+- Added per-format mismatch diagnostics before resubmitting.
+
 ## Stop Justification
