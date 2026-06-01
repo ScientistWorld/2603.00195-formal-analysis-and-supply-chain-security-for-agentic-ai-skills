@@ -1,6 +1,8 @@
 # IMPORTANT: Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends. Sleeping blocks the entire pipeline.
-action: done
-milestone: core_claim_plus
-notes: "Reproduced SkillFortify's core SkillFortifyBench detection claim on all 540 entries with precision 1.0, F1 0.955513, zero false positives, and additional format/attack breakdowns; validate.py --compare passes."
+action: pending
+gpus: 1
+test: false
+milestone: core_claim
+notes: ""
