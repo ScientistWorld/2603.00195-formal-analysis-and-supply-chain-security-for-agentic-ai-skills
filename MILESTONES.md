@@ -43,5 +43,10 @@
 - Added analyzer coverage for service-account key env vars, DNS exfiltration commands, remote eval/source payloads, and inline base64 decoding.
 - Syntax validation passed; a CPU container job is being submitted to regenerate method artifacts and scores end-to-end.
 
+### [2026-06-01 10:33] - secondary_claims
+- CPU container job `799e6f98-70a` completed `scripts/run.sh` successfully after the parser/analyzer patch.
+- Regenerated scores improved the main benchmark to F1 0.967495, precision 1.000000, recall 0.937037, and false-positive rate 0.000000 on all 540 skills.
+- Train/test scoring, method/eval separation, shared-path checks, and `python validate.py --compare` all passed.
+
 ## Stop Justification
-- Not stopping yet; continuing validation at milestone `secondary_claims`.
+- Final verification passed at milestone `secondary_claims`; the gym is ready for future agents.

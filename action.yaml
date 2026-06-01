@@ -1,5 +1,5 @@
-action: submit
+action: done
 gpus: 0
-test: true
+test: false
 milestone: secondary_claims
-notes: "CPU validation job: regenerate SkillFortify artifacts after MCP parser/analyzer coverage patch and run full reproduce/evaluate/validate pipeline."
+notes: "Final verification passed after CPU job 799e6f98-70a; workspace is ready as a secondary_claims research gym."

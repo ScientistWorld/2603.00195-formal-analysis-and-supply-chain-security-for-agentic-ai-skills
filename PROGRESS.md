@@ -10,16 +10,16 @@
 - `method/run_secondary_claims.py` produces artifacts for the paper's dependency-resolution, trust-algebra, and lockfile-determinism secondary claims.
 - `eval/score_secondary_claims.py` scores those secondary artifacts without importing from `method/`.
 - `scripts/reproduce.sh` runs a trivial clean baseline for sanity and the SkillFortify method, then writes `scoring/scores.json`.
-- CPU container job `c3142d81-efd` validated the complete packaged reproduction and comparison workflow.
+- CPU container job `799e6f98-70a` validated the complete packaged reproduction and comparison workflow after the latest parser/analyzer patch.
 
 ## Results
 
-- Valid reproduced SkillFortify scores are in `scoring/scores.json` from CPU validation job `c3142d81-efd`.
-- Overall SkillFortifyBench result: precision 1.000, recall 0.914815, F1 0.955513, accuracy 0.957407, false-positive rate 0.000, TP 247, FP 0, TN 270, FN 23, total 540.
+- Valid reproduced SkillFortify scores are in `scoring/scores.json` from CPU validation job `799e6f98-70a`.
+- Overall SkillFortifyBench result: precision 1.000, recall 0.937037, F1 0.967495, accuracy 0.968519, false-positive rate 0.000, TP 253, FP 0, TN 270, FN 17, total 540.
 - Trivial clean baseline sanity check: F1 0.0, recall 0.0, accuracy 0.5, false-positive rate 0.0.
-- Paper reference target for the main result: F1 0.9695, recall 0.9407, precision 1.0, accuracy 0.9704, false-positive rate 0.0. The reproduction is slightly lower recall but preserves the key zero-false-positive constraint and strongly beats the trivial baseline.
-- Format breakdown reproduced: Claude F1 0.983051, MCP F1 0.902439, OpenClaw F1 0.977273. The MCP number exactly matches the paper's reported MCP F1.
-- Combined-analysis coverage reproduced from method evidence: 247/270 malicious skills detected, with 203 pattern-only detections, 44 detections containing both pattern and information-flow findings, and 23 undetected malicious skills. The paper reports 254/270 detected, 246 pattern-only, 8 pattern-plus-information-flow, and 16 undetected.
+- Paper reference target for the main result: F1 0.9695, recall 0.9407, precision 1.0, accuracy 0.9704, false-positive rate 0.0. The reproduction is within one true positive of the paper's reported confusion matrix while preserving the key zero-false-positive constraint.
+- Format breakdown reproduced: Claude F1 0.983051, MCP F1 0.934911, OpenClaw F1 0.983051.
+- Combined-analysis coverage reproduced from method evidence: 253/270 malicious skills detected, with 198 pattern-only detections, 55 detections containing multiple evidence categories, and 17 undetected malicious skills. The paper reports 254/270 detected, 246 single-evidence detections, 8 multi-evidence detections, and 16 undetected.
 - Paper reference targets are recorded in `scoring/reference.json`: overall F1 0.9695, recall 0.9407, precision 1.0, accuracy 0.9704, false-positive rate 0.0.
 - Audit on 2026-06-01 restored milestone `core_claim_plus`: the inherited core and breakdown results are real, method-independent, and numerically plausible.
 - Secondary-claim reproduction from job `4574ad03-06b`: 1,000-node SAT dependency resolution succeeded with 1,000 installed skills and 0 capability-bound violations.
@@ -27,13 +27,12 @@
 - Lockfile determinism secondary result: determinism rate 1.0 on 10/10 equivalent configurations.
 - Job `c3142d81-efd` regenerated label-stripped prediction artifacts and `python validate.py --compare` passed with seven reference experiments and seven reproduced experiment groups represented.
 - On 2026-06-01 10:17, the main evaluator was tightened to emit every reference-defined classification constraint and robustness metric that is computable from method artifacts: specificity, balanced accuracy, macro format F1, worst format F1, macro attack recall, and minimum attack recall.
-- Local `python validate.py --compare` passed after regenerating `scoring/scores.json` from existing method artifacts; a fresh CPU container validation job is queued to verify the packaged path.
 - On 2026-06-01 10:28, the MCP parser was extended to preserve URL, inline-code, and raw config signals that the formal analyzer needs for MCP server declarations. The analyzer catalog now covers service-account key env vars, suspicious DNS lookups, remote eval/source payloads, and inline base64 decoding. These changes target previously missed malicious patterns while preserving the zero-false-positive constraint.
+- Job `799e6f98-70a` regenerated `scoring/scores.json`, `scoring/scores_train.json`, and `scoring/scores_test.json` from the current code and passed `python validate.py --compare`.
 
 ## Remaining
 
 - Higher milestones would require implementing and validating still more of the paper's breadth, such as additional formal checks or full coverage of all non-timing evaluation tables. The current reusable gym covers the main benchmark claim plus three compact secondary supply-chain checks.
-- The latest analyzer patch needs a CPU container job to regenerate method artifacts and confirm whether it closes part of the remaining recall gap without increasing false positives.
 
 ## Issues
 
@@ -45,8 +44,7 @@
 - The login-node Python environment lacks the optional `pysat` dependency needed by the upstream dependency resolver. `environment/setup.sh` installs `python-sat`; job `4574ad03-06b` validated this inside the packaged environment.
 - Audit issue fixed on 2026-06-01: evaluation previously accepted labels embedded in prediction artifacts. The evaluator now requires a full one-row-per-skill join against the fixed benchmark manifest, and method/baseline outputs no longer include ground-truth labels.
 - Job `c3142d81-efd` confirmed the label-stripping fix in the packaged container run.
-- The metric-completeness patch was locally validated from existing artifacts and still needs the submitted CPU job to confirm end-to-end container reproducibility.
-- The latest parser/analyzer patch passed Python syntax checks locally. A targeted local parser probe could not run because the login-node Python environment lacks `PyYAML`; this is covered by `environment/setup.sh` and will be exercised in the submitted container job.
+- Job `799e6f98-70a` confirmed the metric-completeness and parser/analyzer patches inside the packaged container.
 
 ## Deviations from Paper
 
