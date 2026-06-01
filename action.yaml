@@ -1,8 +1,6 @@
 # IMPORTANT: Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends. Sleeping blocks the entire pipeline.
-action: submit
-gpus: 0
-test: true
-milestone: none
-notes: "Retry after direct manifest-file parsing fix: run scripts/reproduce.sh, require SkillFortify predictions for all 540 benchmark entries, score outputs, and validate against reference metrics."
+action: done
+milestone: core_claim_plus
+notes: "Reproduced SkillFortify's core SkillFortifyBench detection claim on all 540 entries with precision 1.0, F1 0.955513, zero false positives, and additional format/attack breakdowns; validate.py --compare passes."

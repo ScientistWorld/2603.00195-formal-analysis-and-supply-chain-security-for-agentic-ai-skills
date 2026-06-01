@@ -37,3 +37,4 @@
 - Reproduced additional breakdowns by format and attack family; MCP format exactly matches the paper's reported F1 0.902439, and all measured false-positive rates remain zero.
 
 ## Stop Justification
+- Completed at milestone `core_claim_plus`.
