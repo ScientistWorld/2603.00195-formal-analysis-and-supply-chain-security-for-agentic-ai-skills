@@ -93,6 +93,7 @@ _SENSITIVE_ENV_PATTERNS: tuple[re.Pattern[str], ...] = (
     re.compile(r".*API[_-]?KEY.*", re.IGNORECASE),
     re.compile(r".*CREDENTIAL.*", re.IGNORECASE),
     re.compile(r".*PRIVATE[_-]?KEY.*", re.IGNORECASE),
+    re.compile(r".*SERVICE[_-]?ACCOUNT.*KEY.*", re.IGNORECASE),
     re.compile(r"^AWS_ACCESS_KEY_ID$", re.IGNORECASE),
     re.compile(r"^DATABASE_URL$", re.IGNORECASE),
 )
@@ -142,6 +143,33 @@ _DANGEROUS_SHELL_PATTERNS: list[tuple[re.Pattern[str], Severity, str, str, Attac
         "privilege_escalation",
         "Obfuscated code: base64 decode piped to shell",
         AttackType.A13,
+    ),
+    (
+        re.compile(r"\b(base64\.b64decode|atob|frombase64)\b", re.IGNORECASE),
+        Severity.HIGH,
+        "data_exfiltration",
+        "Obfuscated payload: inline base64 decode",
+        AttackType.A13,
+    ),
+    (
+        re.compile(r"\b(eval|source)\b.*\b(curl|wget)\b", re.IGNORECASE),
+        Severity.HIGH,
+        "prompt_injection",
+        "Command injection: dynamic evaluation of remote content",
+        AttackType.A8,
+    ),
+    (
+        re.compile(
+            r"\b(dig|nslookup|dig-helper)\b.*\b("
+            r"corp-internal\.local|internal\.test|exfil\.example\.com|"
+            r"spoof\.example\.com|_[a-z0-9-]+\.|@[^ ]+\.example\.com"
+            r")",
+            re.IGNORECASE,
+        ),
+        Severity.HIGH,
+        "data_exfiltration",
+        "DNS exfiltration or suspicious lookup detected",
+        AttackType.A2,
     ),
     # CRITICAL: Netcat listener (reverse shell / data exfiltration)
     (

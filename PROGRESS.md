@@ -26,10 +26,14 @@
 - Trust-algebra secondary result: monotonicity rate 1.0 across 200 checks, 0 monotonic violations, mean weight-sensitivity CV 0.10479, half-life 138.629 days, 90-day decayed score 0.541984, and 180-day decayed score 0.345584.
 - Lockfile determinism secondary result: determinism rate 1.0 on 10/10 equivalent configurations.
 - Job `c3142d81-efd` regenerated label-stripped prediction artifacts and `python validate.py --compare` passed with seven reference experiments and seven reproduced experiment groups represented.
+- On 2026-06-01 10:17, the main evaluator was tightened to emit every reference-defined classification constraint and robustness metric that is computable from method artifacts: specificity, balanced accuracy, macro format F1, worst format F1, macro attack recall, and minimum attack recall.
+- Local `python validate.py --compare` passed after regenerating `scoring/scores.json` from existing method artifacts; a fresh CPU container validation job is queued to verify the packaged path.
+- On 2026-06-01 10:28, the MCP parser was extended to preserve URL, inline-code, and raw config signals that the formal analyzer needs for MCP server declarations. The analyzer catalog now covers service-account key env vars, suspicious DNS lookups, remote eval/source payloads, and inline base64 decoding. These changes target previously missed malicious patterns while preserving the zero-false-positive constraint.
 
 ## Remaining
 
 - Higher milestones would require implementing and validating still more of the paper's breadth, such as additional formal checks or full coverage of all non-timing evaluation tables. The current reusable gym covers the main benchmark claim plus three compact secondary supply-chain checks.
+- The latest analyzer patch needs a CPU container job to regenerate method artifacts and confirm whether it closes part of the remaining recall gap without increasing false positives.
 
 ## Issues
 
@@ -41,6 +45,8 @@
 - The login-node Python environment lacks the optional `pysat` dependency needed by the upstream dependency resolver. `environment/setup.sh` installs `python-sat`; job `4574ad03-06b` validated this inside the packaged environment.
 - Audit issue fixed on 2026-06-01: evaluation previously accepted labels embedded in prediction artifacts. The evaluator now requires a full one-row-per-skill join against the fixed benchmark manifest, and method/baseline outputs no longer include ground-truth labels.
 - Job `c3142d81-efd` confirmed the label-stripping fix in the packaged container run.
+- The metric-completeness patch was locally validated from existing artifacts and still needs the submitted CPU job to confirm end-to-end container reproducibility.
+- The latest parser/analyzer patch passed Python syntax checks locally. A targeted local parser probe could not run because the login-node Python environment lacks `PyYAML`; this is covered by `environment/setup.sh` and will be exercised in the submitted container job.
 
 ## Deviations from Paper
 

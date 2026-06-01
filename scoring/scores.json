@@ -87,15 +87,21 @@
       "results": {
         "skillfortify": {
           "accuracy": 0.957407,
+          "balanced_accuracy": 0.957407,
           "f1": 0.955513,
           "false_positive_rate": 0.0,
           "fn": 23,
           "fp": 0,
+          "macro_attack_recall": 0.84857,
+          "macro_format_f1": 0.954254,
+          "min_attack_recall": 0.0,
           "precision": 1.0,
           "recall": 0.914815,
+          "specificity": 1.0,
           "tn": 270,
           "total": 540,
-          "tp": 247
+          "tp": 247,
+          "worst_format_f1": 0.902439
         }
       }
     },
@@ -103,36 +109,42 @@
       "results": {
         "skillfortify_claude": {
           "accuracy": 0.983333,
+          "balanced_accuracy": 0.983333,
           "f1": 0.983051,
           "false_positive_rate": 0.0,
           "fn": 3,
           "fp": 0,
           "precision": 1.0,
           "recall": 0.966667,
+          "specificity": 1.0,
           "tn": 90,
           "total": 180,
           "tp": 87
         },
         "skillfortify_mcp": {
           "accuracy": 0.911111,
+          "balanced_accuracy": 0.911111,
           "f1": 0.902439,
           "false_positive_rate": 0.0,
           "fn": 16,
           "fp": 0,
           "precision": 1.0,
           "recall": 0.822222,
+          "specificity": 1.0,
           "tn": 90,
           "total": 180,
           "tp": 74
         },
         "skillfortify_openclaw": {
           "accuracy": 0.977778,
+          "balanced_accuracy": 0.977778,
           "f1": 0.977273,
           "false_positive_rate": 0.0,
           "fn": 4,
           "fp": 0,
           "precision": 1.0,
           "recall": 0.955556,
+          "specificity": 1.0,
           "tn": 90,
           "total": 180,
           "tp": 86

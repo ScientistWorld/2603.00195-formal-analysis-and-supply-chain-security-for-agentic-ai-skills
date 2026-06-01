@@ -34,5 +34,14 @@
 - Confirmed method and baseline prediction artifacts no longer embed ground-truth labels; evaluation joins labels from `data/skillfortifybench/manifest.json`.
 - Validated seven scored experiment groups: overall detection, format breakdown, attack breakdown, combined-analysis coverage, SAT dependency resolution, trust algebra, and lockfile determinism.
 
+### [2026-06-01 10:17] - secondary_claims
+- Hardened the main evaluator to report all reference-defined constraint and robustness metrics, including specificity, balanced accuracy, macro format F1, worst format F1, macro attack recall, and minimum attack recall.
+- Local evaluator validation with existing method artifacts passed `python validate.py --compare`; a fresh CPU container validation job is being submitted.
+
+### [2026-06-01 10:28] - secondary_claims
+- Extended the MCP parser to preserve URLs, inline script snippets, and config text that are security-relevant in MCP server declarations.
+- Added analyzer coverage for service-account key env vars, DNS exfiltration commands, remote eval/source payloads, and inline base64 decoding.
+- Syntax validation passed; a CPU container job is being submitted to regenerate method artifacts and scores end-to-end.
+
 ## Stop Justification
-- Completed at milestone `secondary_claims`.
+- Not stopping yet; continuing validation at milestone `secondary_claims`.

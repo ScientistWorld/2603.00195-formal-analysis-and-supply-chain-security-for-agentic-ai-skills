@@ -1,5 +1,5 @@
-action: done
+action: submit
 gpus: 0
-test: false
+test: true
 milestone: secondary_claims
-notes: "Final verification passed; documentation scrubbed for method-agnostic clarity and gym is ready at secondary_claims."
+notes: "CPU validation job: regenerate SkillFortify artifacts after MCP parser/analyzer coverage patch and run full reproduce/evaluate/validate pipeline."

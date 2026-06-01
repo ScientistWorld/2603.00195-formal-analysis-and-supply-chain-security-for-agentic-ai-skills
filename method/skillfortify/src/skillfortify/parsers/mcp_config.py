@@ -46,6 +46,7 @@ References:
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 
 from skillfortify.parsers.base import ParsedSkill, SkillParser
@@ -62,6 +63,9 @@ _MCP_CONFIG_FILENAMES = (
 
 # Top-level keys that contain server maps across different MCP clients.
 _MCP_SERVER_KEYS = ("mcpServers", "mcp", "servers")
+
+_URL_RE = re.compile(r"https?://[^\s\"'<>]+")
+_INLINE_SCRIPT_FLAGS = {"-c", "--eval", "-e"}
 
 
 def _extract_npm_packages(args: list[str]) -> list[str]:
@@ -86,6 +90,20 @@ def _extract_npm_packages(args: list[str]) -> list[str]:
         if arg.startswith("@") and "/" in arg:
             packages.append(arg)
     return packages
+
+
+def _extract_urls(text: str) -> list[str]:
+    """Extract HTTP(S) URLs from command/config text."""
+    return sorted(set(match.rstrip("),].") for match in _URL_RE.findall(text)))
+
+
+def _extract_inline_code(args: list[str]) -> list[str]:
+    """Extract script snippets from commands such as ``python -c`` or ``sh -c``."""
+    code_blocks: list[str] = []
+    for idx, arg in enumerate(args[:-1]):
+        if arg in _INLINE_SCRIPT_FLAGS:
+            code_blocks.append(args[idx + 1])
+    return code_blocks
 
 
 class McpConfigParser(SkillParser):
@@ -168,7 +186,12 @@ class McpConfigParser(SkillParser):
 
         results: list[ParsedSkill] = []
         for server_name, server_config in servers.items():
-            skill = self._parse_server_entry(server_name, server_config, config_path)
+            skill = self._parse_server_entry(
+                server_name,
+                server_config,
+                config_path,
+                raw_content,
+            )
             if skill is not None:
                 results.append(skill)
         return results
@@ -178,6 +201,7 @@ class McpConfigParser(SkillParser):
         name: str,
         config: dict,
         config_path: Path,
+        file_raw_content: str,
     ) -> ParsedSkill | None:
         """Parse a single MCP server entry into a ParsedSkill.
 
@@ -202,14 +226,25 @@ class McpConfigParser(SkillParser):
             env = {}
 
         # Build the full command line as a shell command.
-        full_command = " ".join([command] + [str(a) for a in args])
+        arg_strings = [str(a) for a in args]
+        full_command = " ".join([command] + arg_strings)
         shell_commands = [full_command] if command else []
 
         # Extract env var names.
         env_vars = sorted(env.keys())
 
         # Extract npm package dependencies from args.
-        dependencies = _extract_npm_packages([str(a) for a in args])
+        dependencies = _extract_npm_packages(arg_strings)
+
+        # MCP configs commonly embed attack-relevant text in args or comments
+        # rather than Markdown bodies. Preserve those signals in the universal
+        # representation so the analyzer sees the same surfaces across formats.
+        raw_entry = json.dumps(config, indent=2)
+        description_text = str(config.get("description", ""))
+        url_text = " ".join([full_command, description_text, raw_entry, file_raw_content])
+        urls = _extract_urls(url_text)
+        code_blocks = _extract_inline_code(arg_strings)
+        instructions = description_text
 
         # Description includes the command for quick identification.
         description = f"MCP server: {full_command}" if command else f"MCP server: {name}"
@@ -220,8 +255,11 @@ class McpConfigParser(SkillParser):
             source_path=config_path,
             format="mcp",
             description=description,
+            instructions=instructions,
             shell_commands=shell_commands,
             env_vars_referenced=env_vars,
             dependencies=dependencies,
-            raw_content=json.dumps(config, indent=2),
+            code_blocks=code_blocks,
+            urls=urls,
+            raw_content=raw_entry,
         )

@@ -25,11 +25,14 @@ def _classification_metrics(rows: Iterable[dict]) -> dict[str, float | int]:
     fn = sum(1 for r in rows if r["is_malicious"] and not r["detected"])
     precision = _safe_div(tp, tp + fp)
     recall = _safe_div(tp, tp + fn)
+    specificity = _safe_div(tn, tn + fp)
     f1 = _safe_div(2 * precision * recall, precision + recall)
     accuracy = _safe_div(tp + tn, len(rows))
     return {
         "precision": round(precision, 6),
         "recall": round(recall, 6),
+        "specificity": round(specificity, 6),
+        "balanced_accuracy": round((recall + specificity) / 2, 6),
         "f1": round(f1, 6),
         "accuracy": round(accuracy, 6),
         "false_positive_rate": round(_safe_div(fp, fp + tn), 6),
@@ -202,6 +205,16 @@ def main() -> int:
     for fmt in sorted({row["format"] for row in rows}):
         by_format[fmt] = _classification_metrics([row for row in rows if row["format"] == fmt])
 
+    by_attack = _attack_metrics(rows)
+    if by_format:
+        format_f1_values = [float(metrics["f1"]) for metrics in by_format.values()]
+        overall["macro_format_f1"] = round(sum(format_f1_values) / len(format_f1_values), 6)
+        overall["worst_format_f1"] = round(min(format_f1_values), 6)
+    if by_attack:
+        attack_recall_values = [float(metrics["recall"]) for metrics in by_attack.values()]
+        overall["macro_attack_recall"] = round(sum(attack_recall_values) / len(attack_recall_values), 6)
+        overall["min_attack_recall"] = round(min(attack_recall_values), 6)
+
     details = {
         "method": method_name,
         "prediction_file": str(args.predictions),
@@ -210,7 +223,7 @@ def main() -> int:
         "scan_seconds": payload.get("scan_seconds"),
         "overall": overall,
         "by_format": by_format,
-        "by_attack": _attack_metrics(rows),
+        "by_attack": by_attack,
         "combined_analysis_coverage": _combined_analysis_metrics(rows),
     }
     _write_json(args.details, details)
