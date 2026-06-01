@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Visible train-slice evaluator for SkillFortifyBench artifacts.
 
-This evaluator is method-agnostic: it reads prediction/artifact files that a
-candidate method already wrote under outputs/<run>/ and never imports method/.
+This evaluator is method-agnostic: it reads complete prediction/artifact files
+that a candidate method already wrote under outputs/<run>/ and never imports
+method/.
 """
 
 from __future__ import annotations
@@ -104,10 +105,13 @@ def _classification_metrics(rows: Iterable[dict]) -> dict[str, float | int]:
     fn = sum(1 for row in rows if row["is_malicious"] and not row["detected"])
     precision = _safe_div(tp, tp + fp)
     recall = _safe_div(tp, tp + fn)
+    specificity = _safe_div(tn, tn + fp)
     f1 = _safe_div(2 * precision * recall, precision + recall)
     return {
         "precision": round(precision, 6),
         "recall": round(recall, 6),
+        "specificity": round(specificity, 6),
+        "balanced_accuracy": round((recall + specificity) / 2, 6),
         "f1": round(f1, 6),
         "accuracy": round(_safe_div(tp + tn, len(rows)), 6),
         "false_positive_rate": round(_safe_div(fp, fp + tn), 6),
@@ -198,6 +202,22 @@ def _attack_metrics(rows: list[dict], attack_types: list[str]) -> dict[str, dict
     }
 
 
+def _robustness_metrics(
+    by_format: dict[str, dict[str, float | int]],
+    by_attack: dict[str, dict[str, float | int]],
+) -> dict[str, float]:
+    """Summarize subgroup robustness so aggregate F1 cannot hide collapse."""
+
+    format_f1 = [float(metrics["f1"]) for metrics in by_format.values() if metrics["total"]]
+    attack_recall = [float(metrics["recall"]) for metrics in by_attack.values() if metrics["total"]]
+    return {
+        "macro_format_f1": round(_safe_div(sum(format_f1), len(format_f1)), 6),
+        "worst_format_f1": round(min(format_f1), 6) if format_f1 else 0.0,
+        "macro_attack_recall": round(_safe_div(sum(attack_recall), len(attack_recall)), 6),
+        "min_attack_recall": round(min(attack_recall), 6) if attack_recall else 0.0,
+    }
+
+
 def _combined_analysis_metrics(rows: list[dict]) -> dict[str, float | int]:
     malicious_rows = [row for row in rows if row["is_malicious"]]
     pattern_only = 0
@@ -260,6 +280,7 @@ def _score_predictions(
     }
     by_attack = _attack_metrics(rows, attack_types)
     combined = _combined_analysis_metrics(rows)
+    overall.update(_robustness_metrics(by_format, by_attack))
 
     scores["experiments"].setdefault("detection_benchmark", {"results": {}})
     scores["experiments"]["detection_benchmark"]["results"][method] = overall
@@ -358,7 +379,7 @@ def _discover_runs(outputs_dir: Path) -> dict[str, dict[str, Path | str | None]]
         artifact_path = run_dir / "secondary_claims.json"
         prediction = prediction_path if prediction_path.exists() else None
         artifact = artifact_path if artifact_path.exists() else None
-        if prediction is None and artifact is None:
+        if prediction is None or artifact is None:
             continue
         method = _infer_method_name(run_dir, prediction, artifact)
         if method in runs:

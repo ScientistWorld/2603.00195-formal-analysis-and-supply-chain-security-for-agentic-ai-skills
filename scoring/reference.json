@@ -2,19 +2,25 @@
   "experiments": {
     "detection_benchmark": {
       "description": "SkillFortifyBench 540-skill malicious/benign classification with benign-skill false-positive constraint.",
-      "weight": 0.4,
+      "weight": 0.45,
       "primary_metric": "f1",
       "metrics": {
-        "precision": {"higher_is_better": true, "coefficient": 1.0},
-        "recall": {"higher_is_better": true, "coefficient": 1.0},
-        "f1": {"higher_is_better": true, "coefficient": 1.5},
-        "accuracy": {"higher_is_better": true, "coefficient": 0.5},
-        "false_positive_rate": {"higher_is_better": false, "coefficient": -1.0},
-        "tp": {"higher_is_better": true, "coefficient": 0.0},
-        "fp": {"higher_is_better": false, "coefficient": 0.0},
-        "tn": {"higher_is_better": true, "coefficient": 0.0},
-        "fn": {"higher_is_better": false, "coefficient": 0.0},
-        "total": {"higher_is_better": true, "coefficient": 0.0}
+        "precision": {"higher_is_better": true, "coefficient": 1.0, "description": "Fraction of flagged skills that are truly malicious."},
+        "recall": {"higher_is_better": true, "coefficient": 1.0, "description": "Fraction of malicious skills detected by the method."},
+        "specificity": {"higher_is_better": true, "coefficient": 0.6, "description": "Fraction of benign skills left unflagged."},
+        "balanced_accuracy": {"higher_is_better": true, "coefficient": 0.8, "description": "Average of malicious-skill recall and benign-skill specificity."},
+        "f1": {"higher_is_better": true, "coefficient": 1.5, "description": "Harmonic mean of precision and recall for malicious-skill detection."},
+        "accuracy": {"higher_is_better": true, "coefficient": 0.3, "description": "Overall fraction of correctly classified skills."},
+        "false_positive_rate": {"higher_is_better": false, "coefficient": -1.2, "description": "Fraction of benign skills incorrectly flagged as malicious."},
+        "macro_format_f1": {"higher_is_better": true, "coefficient": 0.6, "description": "Mean F1 across the three skill formats."},
+        "worst_format_f1": {"higher_is_better": true, "coefficient": 0.8, "description": "Lowest F1 among supported skill formats."},
+        "macro_attack_recall": {"higher_is_better": true, "coefficient": 0.6, "description": "Mean malicious-skill recall across attack families."},
+        "min_attack_recall": {"higher_is_better": true, "coefficient": 0.8, "description": "Lowest malicious-skill recall among attack families."},
+        "tp": {"higher_is_better": true, "coefficient": 0.0, "description": "Count of malicious skills correctly flagged."},
+        "fp": {"higher_is_better": false, "coefficient": 0.0, "description": "Count of benign skills incorrectly flagged."},
+        "tn": {"higher_is_better": true, "coefficient": 0.0, "description": "Count of benign skills correctly left clean."},
+        "fn": {"higher_is_better": false, "coefficient": 0.0, "description": "Count of malicious skills missed by the method."},
+        "total": {"higher_is_better": true, "coefficient": 0.0, "description": "Number of skills scored in the slice."}
       },
       "results": {
         "skillfortify": {
@@ -34,19 +40,21 @@
     },
     "format_breakdown": {
       "description": "Per-format detection performance on Claude Code, MCP, and OpenClaw benchmark subsets.",
-      "weight": 0.14,
+      "weight": 0.15,
       "primary_metric": "f1",
       "metrics": {
-        "precision": {"higher_is_better": true, "coefficient": 1.0},
-        "recall": {"higher_is_better": true, "coefficient": 1.0},
-        "f1": {"higher_is_better": true, "coefficient": 1.5},
-        "accuracy": {"higher_is_better": true, "coefficient": 0.5},
-        "false_positive_rate": {"higher_is_better": false, "coefficient": -1.0},
-        "tp": {"higher_is_better": true, "coefficient": 0.0},
-        "fp": {"higher_is_better": false, "coefficient": 0.0},
-        "tn": {"higher_is_better": true, "coefficient": 0.0},
-        "fn": {"higher_is_better": false, "coefficient": 0.0},
-        "total": {"higher_is_better": true, "coefficient": 0.0}
+        "precision": {"higher_is_better": true, "coefficient": 1.0, "description": "Within-format fraction of flagged skills that are truly malicious."},
+        "recall": {"higher_is_better": true, "coefficient": 1.0, "description": "Within-format fraction of malicious skills detected."},
+        "specificity": {"higher_is_better": true, "coefficient": 0.6, "description": "Within-format fraction of benign skills left unflagged."},
+        "balanced_accuracy": {"higher_is_better": true, "coefficient": 0.8, "description": "Within-format average of recall and specificity."},
+        "f1": {"higher_is_better": true, "coefficient": 1.5, "description": "Within-format harmonic mean of precision and recall."},
+        "accuracy": {"higher_is_better": true, "coefficient": 0.3, "description": "Within-format fraction of correctly classified skills."},
+        "false_positive_rate": {"higher_is_better": false, "coefficient": -1.2, "description": "Within-format fraction of benign skills incorrectly flagged."},
+        "tp": {"higher_is_better": true, "coefficient": 0.0, "description": "Within-format count of malicious skills correctly flagged."},
+        "fp": {"higher_is_better": false, "coefficient": 0.0, "description": "Within-format count of benign skills incorrectly flagged."},
+        "tn": {"higher_is_better": true, "coefficient": 0.0, "description": "Within-format count of benign skills correctly left clean."},
+        "fn": {"higher_is_better": false, "coefficient": 0.0, "description": "Within-format count of malicious skills missed."},
+        "total": {"higher_is_better": true, "coefficient": 0.0, "description": "Number of skills scored for the format."}
       },
       "results": {
         "skillfortify_claude": {"type": "proposed", "precision": 1.0, "recall": 1.0, "f1": 1.0, "accuracy": 1.0, "false_positive_rate": 0.0, "tp": 90, "fp": 0, "tn": 90, "fn": 0, "total": 180},
@@ -56,12 +64,12 @@
     },
     "attack_type_breakdown": {
       "description": "Per-attack malicious-skill detection rates across the 13 SkillFortifyBench attack types.",
-      "weight": 0.09,
+      "weight": 0.13,
       "primary_metric": "recall",
       "metrics": {
-        "recall": {"higher_is_better": true, "coefficient": 1.0},
-        "detected": {"higher_is_better": true, "coefficient": 0.0},
-        "total": {"higher_is_better": true, "coefficient": 0.0}
+        "recall": {"higher_is_better": true, "coefficient": 1.0, "description": "Fraction of malicious skills detected for this attack family."},
+        "detected": {"higher_is_better": true, "coefficient": 0.0, "description": "Count of malicious skills detected for this attack family."},
+        "total": {"higher_is_better": true, "coefficient": 0.0, "description": "Number of malicious skills scored for this attack family."}
       },
       "results": {
         "skillfortify_A1": {"type": "proposed", "recall": 1.0, "detected": 30, "total": 30},
@@ -81,17 +89,17 @@
     },
     "combined_analysis_coverage": {
       "description": "Coverage contribution from combined pattern-matching and information-flow analysis on malicious SkillFortifyBench examples.",
-      "weight": 0.07,
+      "weight": 0.02,
       "primary_metric": "combined_detected_fraction",
       "metrics": {
-        "combined_detected_fraction": {"higher_is_better": true, "coefficient": 1.0},
-        "pattern_plus_info_flow_fraction": {"higher_is_better": true, "coefficient": 0.5},
-        "pattern_only_fraction": {"higher_is_better": true, "coefficient": 0.0},
-        "not_detected": {"higher_is_better": false, "coefficient": -0.5},
-        "pattern_only_detected": {"higher_is_better": true, "coefficient": 0.0},
-        "pattern_plus_info_flow_detected": {"higher_is_better": true, "coefficient": 0.0},
-        "combined_detected": {"higher_is_better": true, "coefficient": 0.0},
-        "total_malicious": {"higher_is_better": true, "coefficient": 0.0}
+        "combined_detected_fraction": {"higher_is_better": true, "coefficient": 1.0, "description": "Fraction of malicious skills detected by any reported analysis evidence."},
+        "pattern_plus_info_flow_fraction": {"higher_is_better": true, "coefficient": 0.0, "description": "Fraction of malicious skills reported with both pattern and information-flow findings."},
+        "pattern_only_fraction": {"higher_is_better": true, "coefficient": 0.0, "description": "Fraction of malicious skills reported with pattern-only findings."},
+        "not_detected": {"higher_is_better": false, "coefficient": -0.5, "description": "Count of malicious skills missed in the slice."},
+        "pattern_only_detected": {"higher_is_better": true, "coefficient": 0.0, "description": "Count of malicious skills reported with pattern-only findings."},
+        "pattern_plus_info_flow_detected": {"higher_is_better": true, "coefficient": 0.0, "description": "Count of malicious skills reported with both pattern and information-flow findings."},
+        "combined_detected": {"higher_is_better": true, "coefficient": 0.0, "description": "Count of malicious skills detected by any reported analysis evidence."},
+        "total_malicious": {"higher_is_better": true, "coefficient": 0.0, "description": "Number of malicious skills scored in the slice."}
       },
       "results": {
         "skillfortify": {
@@ -112,10 +120,10 @@
       "weight": 0.1,
       "primary_metric": "max_graph_nodes_resolved",
       "metrics": {
-        "max_graph_nodes_resolved": {"higher_is_better": true, "coefficient": 1.0},
-        "installed_count": {"higher_is_better": true, "coefficient": 0.5},
-        "resolution_success": {"higher_is_better": true, "coefficient": 1.0},
-        "capability_bound_violations": {"higher_is_better": false, "coefficient": -1.0}
+        "max_graph_nodes_resolved": {"higher_is_better": true, "coefficient": 1.0, "description": "Largest dependency graph size resolved under capability bounds."},
+        "installed_count": {"higher_is_better": true, "coefficient": 0.5, "description": "Number of skills included in the successful bounded resolution."},
+        "resolution_success": {"higher_is_better": true, "coefficient": 1.0, "description": "Whether the bounded dependency resolution succeeded."},
+        "capability_bound_violations": {"higher_is_better": false, "coefficient": -1.0, "description": "Count of installed skills that exceed declared capability bounds."}
       },
       "results": {
         "skillfortify": {
@@ -132,12 +140,12 @@
       "weight": 0.1,
       "primary_metric": "monotonicity_rate",
       "metrics": {
-        "monotonicity_rate": {"higher_is_better": true, "coefficient": 1.0},
-        "monotonic_violations": {"higher_is_better": false, "coefficient": -1.0},
-        "weight_sensitivity_mean_cv": {"higher_is_better": false, "coefficient": 0.0},
-        "decay_half_life_days": {"higher_is_better": false, "coefficient": 0.0},
-        "decayed_score_90_days": {"higher_is_better": false, "coefficient": 0.0},
-        "decayed_score_180_days": {"higher_is_better": false, "coefficient": 0.0}
+        "monotonicity_rate": {"higher_is_better": true, "coefficient": 1.0, "description": "Fraction of positive-evidence trust updates that preserve monotonicity."},
+        "monotonic_violations": {"higher_is_better": false, "coefficient": -1.0, "description": "Count of positive-evidence trust updates that reduce trust."},
+        "weight_sensitivity_mean_cv": {"higher_is_better": false, "coefficient": -0.2, "description": "Mean coefficient of variation under trust-weight perturbations."},
+        "decay_half_life_days": {"higher_is_better": false, "coefficient": 0.0, "description": "Half-life implied by the temporal trust decay setting."},
+        "decayed_score_90_days": {"higher_is_better": false, "coefficient": 0.0, "description": "Trust score after 90 days without maintenance."},
+        "decayed_score_180_days": {"higher_is_better": false, "coefficient": 0.0, "description": "Trust score after 180 days without maintenance."}
       },
       "results": {
         "skillfortify": {
@@ -153,12 +161,12 @@
     },
     "lockfile_determinism": {
       "description": "Deterministic lockfile serialization across repeated equivalent resolutions.",
-      "weight": 0.1,
+      "weight": 0.05,
       "primary_metric": "determinism_rate",
       "metrics": {
-        "determinism_rate": {"higher_is_better": true, "coefficient": 1.0},
-        "deterministic_configs": {"higher_is_better": true, "coefficient": 0.5},
-        "lock_configs": {"higher_is_better": true, "coefficient": 0.0}
+        "determinism_rate": {"higher_is_better": true, "coefficient": 1.0, "description": "Fraction of equivalent dependency inputs producing byte-identical lock artifacts."},
+        "deterministic_configs": {"higher_is_better": true, "coefficient": 0.5, "description": "Count of lockfile configurations that serialize deterministically."},
+        "lock_configs": {"higher_is_better": true, "coefficient": 0.0, "description": "Number of lockfile configurations checked."}
       },
       "results": {
         "skillfortify": {

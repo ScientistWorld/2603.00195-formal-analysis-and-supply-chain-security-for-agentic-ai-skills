@@ -2,8 +2,9 @@
 # Visible train-slice evaluation entry point.
 #
 # Mirrors scripts/evaluate.sh by reading method-produced artifacts and writing a
-# scoring JSON file. With no arguments it enumerates all method outputs under
-# outputs/*; with --predictions/--artifacts it scores the supplied artifact(s).
+# scoring JSON file. With no arguments it enumerates complete method outputs
+# under outputs/* (predictions.json plus secondary_claims.json); with
+# --predictions/--artifacts it scores the supplied artifact(s).
 
 set -e
 
