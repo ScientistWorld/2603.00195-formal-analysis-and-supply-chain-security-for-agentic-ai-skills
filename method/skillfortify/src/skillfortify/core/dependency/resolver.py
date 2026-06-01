@@ -13,7 +13,7 @@ from __future__ import annotations
 from collections import defaultdict
 from dataclasses import dataclass, field
 
-from skillfortify.core.dependency.constraints import VersionConstraint
+from skillfortify.core.dependency.constraints import VersionConstraint, _version_key
 from skillfortify.core.dependency.graph import AgentDependencyGraph
 
 # SAT solver import -- python-sat is an optional dependency.
@@ -87,6 +87,12 @@ class DependencyResolver:
         self._allowed_capabilities = allowed_capabilities
         self._requirements = requirements
 
+    def _sorted_nodes(self):
+        return sorted(
+            self._graph._nodes.items(),
+            key=lambda item: (item[0][0], _version_key(item[0][1])),
+        )
+
     def resolve(self) -> Resolution:
         """Execute SAT-based dependency resolution.
 
@@ -152,7 +158,7 @@ class DependencyResolver:
         inv_map: dict[int, tuple[str, str]] = {}
         next_var = 1
 
-        for name, version in graph._nodes:
+        for (name, version), _node in self._sorted_nodes():
             var_map[(name, version)] = next_var
             inv_map[next_var] = (name, version)
             next_var += 1
@@ -186,7 +192,7 @@ class DependencyResolver:
                     clauses.append([])
 
         # Step 4: Dependency constraints
-        for (name, version), node in graph._nodes.items():
+        for (name, version), node in self._sorted_nodes():
             sv_var = var_map[(name, version)]
             for dep in node.dependencies:
                 satisfying = []
@@ -202,7 +208,7 @@ class DependencyResolver:
                     clauses.append([-sv_var] + satisfying)
 
         # Step 5: Conflict constraints
-        for (name, version), node in graph._nodes.items():
+        for (name, version), node in self._sorted_nodes():
             sv_var = var_map[(name, version)]
             for conflict in node.conflicts:
                 for conf_ver in graph.get_versions(conflict.skill_name):
@@ -213,7 +219,7 @@ class DependencyResolver:
 
         # Step 6: Capability bounds
         if self._allowed_capabilities is not None:
-            for (name, version), node in graph._nodes.items():
+            for (name, version), node in self._sorted_nodes():
                 if not node.capabilities.issubset(self._allowed_capabilities):
                     sv_var = var_map[(name, version)]
                     clauses.append([-sv_var])
@@ -245,7 +251,7 @@ class DependencyResolver:
                         )
 
         # Check for dependency dead-ends
-        for (name, version), node in graph._nodes.items():
+        for (name, version), node in self._sorted_nodes():
             for dep in node.dependencies:
                 dep_versions = graph.get_versions(dep.skill_name)
                 satisfying = [v for v in dep_versions if dep.constraint.satisfies(v)]

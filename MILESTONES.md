@@ -1,8 +1,33 @@
 # Reproduction Milestones
 
-**Current: core_claim_plus**
+**Current: secondary_claims**
 
 ## Progress Log
 
+### [2026-06-01 08:55] - none
+- Read the paper and identified SkillFortify as a formal static-analysis framework for agent-skill supply chains.
+- Identified the core reproducible claim: high malicious-skill detection F1 on SkillFortifyBench while maintaining zero benign false positives.
+
+### [2026-06-01 09:09] - method_runs
+- Vendored the upstream SkillFortify implementation under `method/skillfortify`.
+- Added a method wrapper that parses the fixed 540-skill benchmark and runs the paper's `StaticAnalyzer` over each artifact.
+- Added method-independent evaluation code that reads prediction artifacts and computes precision, recall, F1, accuracy, and false-positive rate.
+
+### [2026-06-01 09:23] - core_claim
+- CPU container job `4574ad03-06b` ran `scripts/reproduce.sh` successfully.
+- Reproduced the central benchmark result with F1 0.955513, precision 1.000000, recall 0.914815, and false-positive rate 0.000000 on all 540 benchmark skills.
+- Verified that the trivial clean baseline remains non-competitive with F1 0.0 and recall 0.0.
+
+### [2026-06-01 09:25] - core_claim_plus
+- Added per-format and per-attack breakdown scoring.
+- Reproduced strong results beyond the aggregate metric: Claude F1 0.983051, MCP F1 0.902439, OpenClaw F1 0.977273, and 13 attack-family recall entries.
+- `python validate.py --compare` passed with method/eval separation checks.
+
+### [2026-06-01 09:29] - secondary_claims
+- Added and scored secondary artifacts for the paper's SAT dependency resolution, trust algebra, and deterministic lockfile claims.
+- Reproduced 1,000-node SAT resolution with 1,000 installed skills and 0 capability-bound violations.
+- Reproduced trust monotonicity rate 1.0 over 200 checks and lockfile determinism rate 1.0 over 10 equivalent configurations.
+- Final validation passes against seven reference experiment groups after adding combined-analysis coverage.
+
 ## Stop Justification
-- Completed at milestone `core_claim_plus`.
+- Completed at milestone `secondary_claims`. The reusable environment covers the core benchmark claim plus three secondary supply-chain claims; higher milestones would require broader formal proof artifacts or additional non-scored timing studies not needed for the core gym.

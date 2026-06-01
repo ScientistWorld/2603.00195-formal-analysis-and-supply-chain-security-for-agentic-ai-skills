@@ -12,6 +12,10 @@ This experiment checks whether performance is consistent across the three benchm
 
 This experiment reports recall for each malicious attack family. It helps future agents see which kinds of attacks remain weak without exposing how any particular method detects them.
 
+## combined_analysis_coverage
+
+This experiment reports how much malicious-skill coverage comes from combined static-analysis evidence. It is included because the paper claims that multiple analysis signals reinforce the main detection result.
+
 ## sat_resolution
 
 This experiment checks whether a candidate can produce a complete, constraint-respecting resolution result on a large dependency graph. It is intended to measure scale and safety together, not wall-clock speed.
@@ -23,3 +27,5 @@ This experiment measures whether trust scores behave consistently under positive
 ## lockfile_determinism
 
 This experiment checks whether equivalent dependency inputs produce deterministic lock artifacts. It protects the reproducibility and auditability side of the supply-chain problem.
+
+Wall-clock timing tables from the paper are intentionally not scored here. They are hardware-dependent, so comparable submissions should report machine-independent scale and correctness metrics instead.

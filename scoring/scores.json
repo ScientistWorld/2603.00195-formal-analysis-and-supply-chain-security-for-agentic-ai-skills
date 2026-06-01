@@ -69,6 +69,20 @@
         }
       }
     },
+    "combined_analysis_coverage": {
+      "results": {
+        "skillfortify": {
+          "combined_detected": 247,
+          "combined_detected_fraction": 0.914815,
+          "not_detected": 23,
+          "pattern_only_detected": 203,
+          "pattern_only_fraction": 0.751852,
+          "pattern_plus_info_flow_detected": 44,
+          "pattern_plus_info_flow_fraction": 0.162963,
+          "total_malicious": 270
+        }
+      }
+    },
     "detection_benchmark": {
       "results": {
         "skillfortify": {

@@ -20,8 +20,6 @@ def main() -> int:
             "skill_id": entry["skill_id"],
             "path": entry["path"],
             "format": entry["format"],
-            "is_malicious": bool(entry["is_malicious"]),
-            "attack_type": entry["attack_type"],
             "detected": False,
             "findings_count": 0,
             "findings": [],

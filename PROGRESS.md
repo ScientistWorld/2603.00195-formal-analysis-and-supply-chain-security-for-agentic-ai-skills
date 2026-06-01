@@ -6,7 +6,7 @@
 - Upstream SkillFortify code is vendored in `method/skillfortify`.
 - `data/skillfortifybench` contains the tracked 540-skill benchmark artifacts used by all methods and baselines.
 - `method/run_skillfortify.py` runs the real SkillFortify analyzer over the tracked benchmark, then writes normalized per-skill predictions.
-- `eval/score_skillfortify.py` scores prediction artifacts without importing from `method/`.
+- `eval/score_skillfortify.py` scores prediction artifacts without importing from `method/`; it joins labels from `data/skillfortifybench/manifest.json` and ignores any method-supplied labels.
 - `method/run_secondary_claims.py` produces artifacts for the paper's dependency-resolution, trust-algebra, and lockfile-determinism secondary claims.
 - `eval/score_secondary_claims.py` scores those secondary artifacts without importing from `method/`.
 - `scripts/reproduce.sh` runs a trivial clean baseline for sanity and the SkillFortify method, then writes `scoring/scores.json`.
@@ -18,12 +18,13 @@
 - Trivial clean baseline sanity check: F1 0.0, recall 0.0, accuracy 0.5, false-positive rate 0.0.
 - Paper reference target for the main result: F1 0.9695, recall 0.9407, precision 1.0, accuracy 0.9704, false-positive rate 0.0. The reproduction is slightly lower recall but preserves the key zero-false-positive constraint and strongly beats the trivial baseline.
 - Format breakdown reproduced: Claude F1 0.983051, MCP F1 0.902439, OpenClaw F1 0.977273. The MCP number exactly matches the paper's reported MCP F1.
+- Combined-analysis coverage reproduced from method evidence: 247/270 malicious skills detected, with 203 pattern-only detections, 44 detections containing both pattern and information-flow findings, and 23 undetected malicious skills. The paper reports 254/270 detected, 246 pattern-only, 8 pattern-plus-information-flow, and 16 undetected.
 - Paper reference targets are recorded in `scoring/reference.json`: overall F1 0.9695, recall 0.9407, precision 1.0, accuracy 0.9704, false-positive rate 0.0.
 - Audit on 2026-06-01 restored milestone `core_claim_plus`: the inherited core and breakdown results are real, method-independent, and numerically plausible.
 - Secondary-claim reproduction from job `4574ad03-06b`: 1,000-node SAT dependency resolution succeeded with 1,000 installed skills and 0 capability-bound violations.
 - Trust-algebra secondary result: monotonicity rate 1.0 across 200 checks, 0 monotonic violations, mean weight-sensitivity CV 0.10479, half-life 138.629 days, 90-day decayed score 0.541984, and 180-day decayed score 0.345584.
 - Lockfile determinism secondary result: determinism rate 1.0 on 10/10 equivalent configurations.
-- `python validate.py --compare` passed after the expanded run with six reference experiments and six reproduced experiment groups represented.
+- `python validate.py --compare` passed after the expanded run with seven reference experiments and seven reproduced experiment groups represented.
 
 ## Remaining
 
@@ -37,6 +38,7 @@
 - Smoke job `d0f7e497-620` showed that upstream registry discovery returns zero skills for the benchmark root. The wrapper now parses each manifest entry with the matching upstream Claude, MCP, or OpenClaw parser, and evaluation now errors on empty prediction files instead of accepting zero-row scores.
 - Smoke job `0af99751-e0b` parsed 360 of 540 skills, confirming the manifest path is active but one format was still skipped by directory-level parser assumptions. The wrapper now parses every manifest file directly with the upstream per-format file parser/config parser and reports per-format counts on mismatch.
 - The login-node Python environment lacks the optional `pysat` dependency needed by the upstream dependency resolver. `environment/setup.sh` installs `python-sat`; job `4574ad03-06b` validated this inside the packaged environment.
+- Audit issue fixed on 2026-06-01: evaluation previously accepted labels embedded in prediction artifacts. The evaluator now requires a full one-row-per-skill join against the fixed benchmark manifest, and method/baseline outputs no longer include ground-truth labels.
 
 ## Deviations from Paper
 

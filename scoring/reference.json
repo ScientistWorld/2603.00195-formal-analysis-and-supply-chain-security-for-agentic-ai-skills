@@ -2,7 +2,7 @@
   "experiments": {
     "detection_benchmark": {
       "description": "SkillFortifyBench 540-skill malicious/benign classification with benign-skill false-positive constraint.",
-      "weight": 0.45,
+      "weight": 0.4,
       "primary_metric": "f1",
       "metrics": {
         "precision": {"higher_is_better": true, "coefficient": 1.0},
@@ -34,7 +34,7 @@
     },
     "format_breakdown": {
       "description": "Per-format detection performance on Claude Code, MCP, and OpenClaw benchmark subsets.",
-      "weight": 0.15,
+      "weight": 0.14,
       "primary_metric": "f1",
       "metrics": {
         "precision": {"higher_is_better": true, "coefficient": 1.0},
@@ -56,7 +56,7 @@
     },
     "attack_type_breakdown": {
       "description": "Per-attack malicious-skill detection rates across the 13 SkillFortifyBench attack types.",
-      "weight": 0.1,
+      "weight": 0.09,
       "primary_metric": "recall",
       "metrics": {
         "recall": {"higher_is_better": true, "coefficient": 1.0},
@@ -77,6 +77,34 @@
         "skillfortify_A11": {"type": "proposed", "recall": 0.5, "detected": 4, "total": 8},
         "skillfortify_A12": {"type": "proposed", "recall": 0.0, "detected": 0, "total": 8},
         "skillfortify_A13": {"type": "proposed", "recall": 1.0, "detected": 26, "total": 26}
+      }
+    },
+    "combined_analysis_coverage": {
+      "description": "Coverage contribution from combined pattern-matching and information-flow analysis on malicious SkillFortifyBench examples.",
+      "weight": 0.07,
+      "primary_metric": "combined_detected_fraction",
+      "metrics": {
+        "combined_detected_fraction": {"higher_is_better": true, "coefficient": 1.0},
+        "pattern_plus_info_flow_fraction": {"higher_is_better": true, "coefficient": 0.5},
+        "pattern_only_fraction": {"higher_is_better": true, "coefficient": 0.0},
+        "not_detected": {"higher_is_better": false, "coefficient": -0.5},
+        "pattern_only_detected": {"higher_is_better": true, "coefficient": 0.0},
+        "pattern_plus_info_flow_detected": {"higher_is_better": true, "coefficient": 0.0},
+        "combined_detected": {"higher_is_better": true, "coefficient": 0.0},
+        "total_malicious": {"higher_is_better": true, "coefficient": 0.0}
+      },
+      "results": {
+        "skillfortify": {
+          "type": "proposed",
+          "pattern_only_detected": 246,
+          "pattern_plus_info_flow_detected": 8,
+          "not_detected": 16,
+          "combined_detected": 254,
+          "total_malicious": 270,
+          "pattern_only_fraction": 0.9111,
+          "pattern_plus_info_flow_fraction": 0.0296,
+          "combined_detected_fraction": 0.9407
+        }
       }
     },
     "sat_resolution": {
@@ -107,9 +135,9 @@
         "monotonicity_rate": {"higher_is_better": true, "coefficient": 1.0},
         "monotonic_violations": {"higher_is_better": false, "coefficient": -1.0},
         "weight_sensitivity_mean_cv": {"higher_is_better": false, "coefficient": 0.0},
-        "decay_half_life_days": {"higher_is_better": true, "coefficient": 0.0},
-        "decayed_score_90_days": {"higher_is_better": true, "coefficient": 0.0},
-        "decayed_score_180_days": {"higher_is_better": true, "coefficient": 0.0}
+        "decay_half_life_days": {"higher_is_better": false, "coefficient": 0.0},
+        "decayed_score_90_days": {"higher_is_better": false, "coefficient": 0.0},
+        "decayed_score_180_days": {"higher_is_better": false, "coefficient": 0.0}
       },
       "results": {
         "skillfortify": {

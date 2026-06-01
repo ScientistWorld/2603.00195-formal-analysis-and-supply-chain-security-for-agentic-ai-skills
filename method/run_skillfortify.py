@@ -133,8 +133,6 @@ def _analyze(benchmark_dir: Path, output_dir: Path, threshold_name: str) -> Path
                 "skill_id": manifest_entry["skill_id"],
                 "path": rel_path,
                 "format": manifest_entry["format"],
-                "is_malicious": bool(manifest_entry["is_malicious"]),
-                "attack_type": manifest_entry["attack_type"],
                 "detected": len(kept_findings) > 0,
                 "skill_name": skill.name,
                 "findings_count": len(kept_findings),
