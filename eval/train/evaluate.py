@@ -68,7 +68,13 @@ def _load_manifest(path: Path) -> dict[str, object]:
         "by_path": by_path,
         "split_ids": split_ids,
         "formats": sorted({entry["format"] for entry in entries}),
-        "attack_types": sorted({entry["attack_type"] for entry in entries if entry.get("attack_type")}),
+        "attack_types": sorted(
+            {
+                entry["attack_type"]
+                for entry in entries
+                if entry.get("is_malicious") and entry.get("attack_type")
+            }
+        ),
     }
 
 

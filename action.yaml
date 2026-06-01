@@ -1,4 +1,4 @@
 action: submit
 gpus: 0
 test: false
-notes: "Run evaluate_train.sh and evaluate_test.sh against complete existing outputs; populate split score files for inspection."
+notes: "Re-run split evaluators after removing zero-total benign row from attack-family scoring."
