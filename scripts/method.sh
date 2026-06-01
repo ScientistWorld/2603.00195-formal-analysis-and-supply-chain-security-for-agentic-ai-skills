@@ -17,7 +17,15 @@ python method/run_skillfortify.py \
   --output-dir outputs/skillfortify \
   --threshold medium
 
+python method/run_secondary_claims.py \
+  --output outputs/skillfortify/secondary_claims.json
+
 bash scripts/evaluate.sh \
   --predictions outputs/skillfortify/predictions.json \
+  --method-name skillfortify \
+  --merge
+
+python eval/score_secondary_claims.py \
+  --artifacts outputs/skillfortify/secondary_claims.json \
   --method-name skillfortify \
   --merge

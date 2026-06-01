@@ -2,7 +2,7 @@
   "experiments": {
     "detection_benchmark": {
       "description": "SkillFortifyBench 540-skill malicious/benign classification with benign-skill false-positive constraint.",
-      "weight": 0.7,
+      "weight": 0.45,
       "primary_metric": "f1",
       "metrics": {
         "precision": {"higher_is_better": true, "coefficient": 1.0},
@@ -34,7 +34,7 @@
     },
     "format_breakdown": {
       "description": "Per-format detection performance on Claude Code, MCP, and OpenClaw benchmark subsets.",
-      "weight": 0.2,
+      "weight": 0.15,
       "primary_metric": "f1",
       "metrics": {
         "precision": {"higher_is_better": true, "coefficient": 1.0},
@@ -77,6 +77,68 @@
         "skillfortify_A11": {"type": "proposed", "recall": 0.5, "detected": 4, "total": 8},
         "skillfortify_A12": {"type": "proposed", "recall": 0.0, "detected": 0, "total": 8},
         "skillfortify_A13": {"type": "proposed", "recall": 1.0, "detected": 26, "total": 26}
+      }
+    },
+    "sat_resolution": {
+      "description": "SAT-based Agent Dependency Graph resolution with capability bounds at the 1,000-skill scale reported by the paper.",
+      "weight": 0.1,
+      "primary_metric": "max_graph_nodes_resolved",
+      "metrics": {
+        "max_graph_nodes_resolved": {"higher_is_better": true, "coefficient": 1.0},
+        "installed_count": {"higher_is_better": true, "coefficient": 0.5},
+        "resolution_success": {"higher_is_better": true, "coefficient": 1.0},
+        "capability_bound_violations": {"higher_is_better": false, "coefficient": -1.0}
+      },
+      "results": {
+        "skillfortify": {
+          "type": "proposed",
+          "max_graph_nodes_resolved": 1000,
+          "installed_count": 1000,
+          "resolution_success": 1,
+          "capability_bound_violations": 0
+        }
+      }
+    },
+    "trust_algebra": {
+      "description": "Trust-score algebra monotonicity, weight sensitivity, and exponential decay properties from the paper's trust evaluation.",
+      "weight": 0.1,
+      "primary_metric": "monotonicity_rate",
+      "metrics": {
+        "monotonicity_rate": {"higher_is_better": true, "coefficient": 1.0},
+        "monotonic_violations": {"higher_is_better": false, "coefficient": -1.0},
+        "weight_sensitivity_mean_cv": {"higher_is_better": false, "coefficient": 0.0},
+        "decay_half_life_days": {"higher_is_better": true, "coefficient": 0.0},
+        "decayed_score_90_days": {"higher_is_better": true, "coefficient": 0.0},
+        "decayed_score_180_days": {"higher_is_better": true, "coefficient": 0.0}
+      },
+      "results": {
+        "skillfortify": {
+          "type": "proposed",
+          "monotonicity_rate": 1.0,
+          "monotonic_violations": 0,
+          "weight_sensitivity_mean_cv": 0.18,
+          "decay_half_life_days": 139,
+          "decayed_score_90_days": 0.52,
+          "decayed_score_180_days": 0.31
+        }
+      }
+    },
+    "lockfile_determinism": {
+      "description": "Deterministic lockfile serialization across repeated equivalent resolutions.",
+      "weight": 0.1,
+      "primary_metric": "determinism_rate",
+      "metrics": {
+        "determinism_rate": {"higher_is_better": true, "coefficient": 1.0},
+        "deterministic_configs": {"higher_is_better": true, "coefficient": 0.5},
+        "lock_configs": {"higher_is_better": true, "coefficient": 0.0}
+      },
+      "results": {
+        "skillfortify": {
+          "type": "proposed",
+          "determinism_rate": 1.0,
+          "deterministic_configs": 10,
+          "lock_configs": 10
+        }
       }
     }
   }

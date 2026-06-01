@@ -21,4 +21,5 @@ uv pip install --system \
     'rich>=13.0' \
     'cyclonedx-python-lib>=7.0' \
     'pyyaml>=6.0' \
-    'httpx>=0.27'
+    'httpx>=0.27' \
+    'python-sat>=0.1.8.dev1'

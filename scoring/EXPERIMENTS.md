@@ -11,3 +11,15 @@ This experiment checks whether performance is consistent across the three benchm
 ## attack_type_breakdown
 
 This experiment reports recall for each malicious attack family. It helps future agents see which kinds of attacks remain weak without exposing how any particular method detects them.
+
+## sat_resolution
+
+This experiment checks whether a candidate can produce a complete, constraint-respecting resolution result on a large dependency graph. It is intended to measure scale and safety together, not wall-clock speed.
+
+## trust_algebra
+
+This experiment measures whether trust scores behave consistently under positive evidence, weight perturbations, and time decay. It is a constraint experiment: higher detection scores are not enough if trust behavior becomes unstable.
+
+## lockfile_determinism
+
+This experiment checks whether equivalent dependency inputs produce deterministic lock artifacts. It protects the reproducibility and auditability side of the supply-chain problem.
