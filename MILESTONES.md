@@ -35,4 +35,4 @@
 - Validated seven scored experiment groups: overall detection, format breakdown, attack breakdown, combined-analysis coverage, SAT dependency resolution, trust algebra, and lockfile determinism.
 
 ## Stop Justification
-- Completed at milestone `secondary_claims`. The reusable environment covers the core benchmark claim plus three secondary supply-chain claims; higher milestones would require broader formal proof artifacts or additional non-timing study variants beyond the compact checks packaged here.
+- Completed at milestone `secondary_claims`.
