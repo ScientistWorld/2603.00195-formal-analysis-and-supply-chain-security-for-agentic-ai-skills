@@ -1,8 +1,8 @@
 # IMPORTANT: Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends. Sleeping blocks the entire pipeline.
-action: submit
+action: done
 gpus: 0
 test: true
 milestone: secondary_claims
-notes: "CPU validation job for the current seven-experiment scoring suite and label-stripped method/baseline outputs."
+notes: "Seven-experiment reproduction validated by CPU job c3142d81-efd; core benchmark plus SAT/trust/lock secondary claims are packaged."

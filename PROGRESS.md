@@ -10,10 +10,11 @@
 - `method/run_secondary_claims.py` produces artifacts for the paper's dependency-resolution, trust-algebra, and lockfile-determinism secondary claims.
 - `eval/score_secondary_claims.py` scores those secondary artifacts without importing from `method/`.
 - `scripts/reproduce.sh` runs a trivial clean baseline for sanity and the SkillFortify method, then writes `scoring/scores.json`.
+- CPU container job `c3142d81-efd` validated the complete packaged reproduction and comparison workflow.
 
 ## Results
 
-- Valid reproduced SkillFortify scores are in `scoring/scores.json` from CPU validation job `4574ad03-06b`.
+- Valid reproduced SkillFortify scores are in `scoring/scores.json` from CPU validation job `c3142d81-efd`.
 - Overall SkillFortifyBench result: precision 1.000, recall 0.914815, F1 0.955513, accuracy 0.957407, false-positive rate 0.000, TP 247, FP 0, TN 270, FN 23, total 540.
 - Trivial clean baseline sanity check: F1 0.0, recall 0.0, accuracy 0.5, false-positive rate 0.0.
 - Paper reference target for the main result: F1 0.9695, recall 0.9407, precision 1.0, accuracy 0.9704, false-positive rate 0.0. The reproduction is slightly lower recall but preserves the key zero-false-positive constraint and strongly beats the trivial baseline.
@@ -24,11 +25,11 @@
 - Secondary-claim reproduction from job `4574ad03-06b`: 1,000-node SAT dependency resolution succeeded with 1,000 installed skills and 0 capability-bound violations.
 - Trust-algebra secondary result: monotonicity rate 1.0 across 200 checks, 0 monotonic violations, mean weight-sensitivity CV 0.10479, half-life 138.629 days, 90-day decayed score 0.541984, and 180-day decayed score 0.345584.
 - Lockfile determinism secondary result: determinism rate 1.0 on 10/10 equivalent configurations.
-- `python validate.py --compare` passed after the expanded run with seven reference experiments and seven reproduced experiment groups represented.
+- Job `c3142d81-efd` regenerated label-stripped prediction artifacts and `python validate.py --compare` passed with seven reference experiments and seven reproduced experiment groups represented.
 
 ## Remaining
 
-- Higher milestones would require implementing and validating still more of the paper's breadth, such as additional formal checks or full coverage of all non-timing evaluation tables. The current reusable gym covers the main benchmark claim plus three secondary supply-chain claims.
+- Higher milestones would require implementing and validating still more of the paper's breadth, such as additional formal checks or full coverage of all non-timing evaluation tables. The current reusable gym covers the main benchmark claim plus three compact secondary supply-chain checks.
 
 ## Issues
 
@@ -39,6 +40,7 @@
 - Smoke job `0af99751-e0b` parsed 360 of 540 skills, confirming the manifest path is active but one format was still skipped by directory-level parser assumptions. The wrapper now parses every manifest file directly with the upstream per-format file parser/config parser and reports per-format counts on mismatch.
 - The login-node Python environment lacks the optional `pysat` dependency needed by the upstream dependency resolver. `environment/setup.sh` installs `python-sat`; job `4574ad03-06b` validated this inside the packaged environment.
 - Audit issue fixed on 2026-06-01: evaluation previously accepted labels embedded in prediction artifacts. The evaluator now requires a full one-row-per-skill join against the fixed benchmark manifest, and method/baseline outputs no longer include ground-truth labels.
+- Job `c3142d81-efd` confirmed the label-stripping fix in the packaged container run.
 
 ## Deviations from Paper
 

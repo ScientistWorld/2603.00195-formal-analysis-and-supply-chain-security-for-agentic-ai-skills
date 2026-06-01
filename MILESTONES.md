@@ -29,5 +29,10 @@
 - Reproduced trust monotonicity rate 1.0 over 200 checks and lockfile determinism rate 1.0 over 10 equivalent configurations.
 - Final validation passes against seven reference experiment groups after adding combined-analysis coverage.
 
+### [2026-06-01 09:40] - secondary_claims
+- CPU container job `c3142d81-efd` reran `scripts/reproduce.sh` and `python validate.py --compare` successfully.
+- Confirmed method and baseline prediction artifacts no longer embed ground-truth labels; evaluation joins labels from `data/skillfortifybench/manifest.json`.
+- Validated seven scored experiment groups: overall detection, format breakdown, attack breakdown, combined-analysis coverage, SAT dependency resolution, trust algebra, and lockfile determinism.
+
 ## Stop Justification
-- Completed at milestone `secondary_claims`. The reusable environment covers the core benchmark claim plus three secondary supply-chain claims; higher milestones would require broader formal proof artifacts or additional non-scored timing studies not needed for the core gym.
+- Completed at milestone `secondary_claims`. The reusable environment covers the core benchmark claim plus three secondary supply-chain claims; higher milestones would require broader formal proof artifacts or additional non-timing study variants beyond the compact checks packaged here.
