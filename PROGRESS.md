@@ -13,19 +13,21 @@
 
 ## Results
 
-- Valid reproduced SkillFortify scores are in `scoring/scores.json` from job `78ea36c9-f91`.
+- Valid reproduced SkillFortify scores are in `scoring/scores.json` from CPU validation job `4574ad03-06b`.
 - Overall SkillFortifyBench result: precision 1.000, recall 0.914815, F1 0.955513, accuracy 0.957407, false-positive rate 0.000, TP 247, FP 0, TN 270, FN 23, total 540.
 - Trivial clean baseline sanity check: F1 0.0, recall 0.0, accuracy 0.5, false-positive rate 0.0.
 - Paper reference target for the main result: F1 0.9695, recall 0.9407, precision 1.0, accuracy 0.9704, false-positive rate 0.0. The reproduction is slightly lower recall but preserves the key zero-false-positive constraint and strongly beats the trivial baseline.
 - Format breakdown reproduced: Claude F1 0.983051, MCP F1 0.902439, OpenClaw F1 0.977273. The MCP number exactly matches the paper's reported MCP F1.
 - Paper reference targets are recorded in `scoring/reference.json`: overall F1 0.9695, recall 0.9407, precision 1.0, accuracy 0.9704, false-positive rate 0.0.
 - Audit on 2026-06-01 restored milestone `core_claim_plus`: the inherited core and breakdown results are real, method-independent, and numerically plausible.
-- Secondary-claim reference targets for 1,000-node resolution, trust monotonicity/decay/sensitivity, and lockfile determinism are now recorded in `scoring/reference.json`. Reproduced secondary scores are pending the next CPU validation job.
+- Secondary-claim reproduction from job `4574ad03-06b`: 1,000-node SAT dependency resolution succeeded with 1,000 installed skills and 0 capability-bound violations.
+- Trust-algebra secondary result: monotonicity rate 1.0 across 200 checks, 0 monotonic violations, mean weight-sensitivity CV 0.10479, half-life 138.629 days, 90-day decayed score 0.541984, and 180-day decayed score 0.345584.
+- Lockfile determinism secondary result: determinism rate 1.0 on 10/10 equivalent configurations.
+- `python validate.py --compare` passed after the expanded run with six reference experiments and six reproduced experiment groups represented.
 
 ## Remaining
 
-- Run the expanded reproduction job to validate secondary-claim artifacts and write the new `scoring/scores.json` entries.
-- If secondary scores pass, update this file with the measured values and raise the milestone to `secondary_claims`.
+- Higher milestones would require implementing and validating still more of the paper's breadth, such as additional formal checks or full coverage of all non-timing evaluation tables. The current reusable gym covers the main benchmark claim plus three secondary supply-chain claims.
 
 ## Issues
 
@@ -34,7 +36,7 @@
 - Environment setup failed once on 2026-06-01 because `setup.sh` attempted an editable install from `/home/user/method/skillfortify`, but the setup phase cannot see that workspace path. `setup.sh` now installs the needed runtime dependencies directly from PyPI and the method wrapper imports the local source tree at job runtime.
 - Smoke job `d0f7e497-620` showed that upstream registry discovery returns zero skills for the benchmark root. The wrapper now parses each manifest entry with the matching upstream Claude, MCP, or OpenClaw parser, and evaluation now errors on empty prediction files instead of accepting zero-row scores.
 - Smoke job `0af99751-e0b` parsed 360 of 540 skills, confirming the manifest path is active but one format was still skipped by directory-level parser assumptions. The wrapper now parses every manifest file directly with the upstream per-format file parser/config parser and reports per-format counts on mismatch.
-- The login-node Python environment lacks the optional `pysat` dependency needed by the upstream dependency resolver. `environment/setup.sh` now installs `python-sat`; the pending CPU job will validate this inside the packaged environment.
+- The login-node Python environment lacks the optional `pysat` dependency needed by the upstream dependency resolver. `environment/setup.sh` installs `python-sat`; job `4574ad03-06b` validated this inside the packaged environment.
 
 ## Deviations from Paper
 
