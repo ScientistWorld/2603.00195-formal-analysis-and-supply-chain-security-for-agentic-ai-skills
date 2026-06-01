@@ -1,4 +1,4 @@
-action: submit
+action: done
 gpus: 0
 test: false
-notes: "Re-run split evaluators after removing zero-total benign row from attack-family scoring."
+notes: "Stratified in-distribution train/test split; 112 train metrics, 112 test metrics; detection F1 train/test 0.945312/0.965517 with matching method keys; caveat: SAT/trust/lockfile scores are global artifacts and identical across slices."
