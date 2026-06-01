@@ -29,6 +29,7 @@
 - On 2026-06-01 10:17, the main evaluator was tightened to emit every reference-defined classification constraint and robustness metric that is computable from method artifacts: specificity, balanced accuracy, macro format F1, worst format F1, macro attack recall, and minimum attack recall.
 - On 2026-06-01 10:28, the MCP parser was extended to preserve URL, inline-code, and raw config signals that the formal analyzer needs for MCP server declarations. The analyzer catalog now covers service-account key env vars, suspicious DNS lookups, remote eval/source payloads, and inline base64 decoding. These changes target previously missed malicious patterns while preserving the zero-false-positive constraint.
 - Job `799e6f98-70a` regenerated `scoring/scores.json`, `scoring/scores_train.json`, and `scoring/scores_test.json` from the current code and passed `python validate.py --compare`.
+- Final validation follow-up corrected the train/test trust-sensitivity split so held-out `weight_sensitivity_mean_cv` remains representative of the paper-scale characterization.
 
 ## Remaining
 
@@ -45,6 +46,7 @@
 - Audit issue fixed on 2026-06-01: evaluation previously accepted labels embedded in prediction artifacts. The evaluator now requires a full one-row-per-skill join against the fixed benchmark manifest, and method/baseline outputs no longer include ground-truth labels.
 - Job `c3142d81-efd` confirmed the label-stripping fix in the packaged container run.
 - Job `799e6f98-70a` confirmed the metric-completeness and parser/analyzer patches inside the packaged container.
+- Final verification issue fixed on 2026-06-01: the held-out trust-sensitivity split selected alternating perturbation trials and produced an unrepresentatively low `weight_sensitivity_mean_cv`. Train/test now use contiguous halves, keeping both values on the same scale as the full paper metric while retaining split differentiation.
 
 ## Deviations from Paper
 

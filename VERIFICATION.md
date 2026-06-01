@@ -10,16 +10,18 @@ The claimed milestone is justified: the main 540-skill detection benchmark is re
 
 - Minor: strict method-agnostic documentation had already been cleaned to describe combined coverage in generic evidence-category terms.
 - Minor: before final validation, `scores.json` needed to be regenerated from the current parser/analyzer code.
+- Minor: the train/test trust-sensitivity split used alternating perturbation trials, which made the held-out `weight_sensitivity_mean_cv` slice unrepresentatively low compared with the full paper-scale characterization.
 
 ## Fixes Applied
 
 - Submitted and reviewed CPU job `799e6f98-70a`, which ran `scripts/reproduce.sh`, train/test evaluation, and `python validate.py --compare`.
 - Updated `MILESTONES.md` and `PROGRESS.md` with the final verified scores and job result.
+- Corrected the train/test trust-sensitivity split to use contiguous halves of the perturbation trials, preserving a representative scale while still differentiating the visible and held-out slices.
 - Removed transient Python cache directories created during local checks.
 
 ## Final Judgment
 
-The workspace is ready to serve as a research gym. Problem/solution separation is clean, `eval/` reads method artifacts without importing `method/`, data is tracked and self-contained, `scripts/download.sh` is shared-free, and train/test evaluators are present, independent, and method-enumerating. The scoring weights emphasize the main detection benchmark while retaining constraint metrics for false positives, dependency safety, trust monotonicity, and lock determinism. Final validation reports all structure checks passing.
+The workspace is ready to serve as a research gym. Problem/solution separation is clean, `eval/` reads method artifacts without importing `method/`, data is tracked and self-contained, `scripts/download.sh` is shared-free, and train/test evaluators are present, independent, and method-enumerating. The scoring weights emphasize the main detection benchmark while retaining constraint metrics for false positives, dependency safety, trust monotonicity, trust-weight stability, and lock determinism. Final validation reports all structure checks passing.
 
 - Milestone: secondary_claims
 - Ready for gym use: yes

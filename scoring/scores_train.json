@@ -178,7 +178,7 @@
           "decayed_score_90_days": 0.541984,
           "monotonic_violations": 0,
           "monotonicity_rate": 1.0,
-          "weight_sensitivity_mean_cv": 0.130743
+          "weight_sensitivity_mean_cv": 0.096241
         }
       }
     }

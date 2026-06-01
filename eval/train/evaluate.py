@@ -342,7 +342,8 @@ def _score_secondary(artifact_path: Path, method_name: str | None, scores: dict,
 
     sensitivity_cvs = trust.get("weight_sensitivity_cvs")
     if sensitivity_cvs:
-        trust_cvs = [float(value) for idx, value in enumerate(sensitivity_cvs) if idx % 2 == 0]
+        split_at = max(1, len(sensitivity_cvs) // 2)
+        trust_cvs = [float(value) for value in sensitivity_cvs[:split_at]]
     else:
         trust_cvs = [float(trust.get("weight_sensitivity_min_cv", trust["weight_sensitivity_mean_cv"]))]
 

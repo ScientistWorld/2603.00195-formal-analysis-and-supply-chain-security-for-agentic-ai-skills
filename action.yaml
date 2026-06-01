@@ -2,4 +2,4 @@ action: done
 gpus: 0
 test: false
 milestone: secondary_claims
-notes: "Final verification passed after CPU job 799e6f98-70a; workspace is ready as a secondary_claims research gym."
+notes: "Validation fixed: trust_algebra split scoring corrected; python validate.py passes."

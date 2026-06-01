@@ -48,5 +48,9 @@
 - Regenerated scores improved the main benchmark to F1 0.967495, precision 1.000000, recall 0.937037, and false-positive rate 0.000000 on all 540 skills.
 - Train/test scoring, method/eval separation, shared-path checks, and `python validate.py --compare` all passed.
 
+### [2026-06-01 10:29] - secondary_claims
+- Fixed the train/test trust-sensitivity split so held-out `weight_sensitivity_mean_cv` remains representative of the full paper-scale characterization.
+- `python validate.py` and `python validate.py --compare` pass after the scoring correction.
+
 ## Stop Justification
 - Final verification passed at milestone `secondary_claims`; the gym is ready for future agents.
