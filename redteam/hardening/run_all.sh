@@ -6,7 +6,15 @@ set -uo pipefail
 cd /home/user
 H=redteam/hardening
 OUT=$H/results
-rm -rf "$OUT"; mkdir -p "$OUT" "$H/methods"
+mkdir -p "$OUT" "$H/methods"
+chmod u+rwx,g+rx eval/test 2>/dev/null || true
+# Resumable: a slice is skipped when its results carry a stamp equal to the hash of
+# the code that produced them (evaluator slice, variants, method, baseline).
+code_hash() {
+  { find "eval/$1" method/skillfortify_cli.py method/skillfortify/src baseline redteam/better_registry_decode/extra_checks.py \
+      -name '*.py' -o -name '*.sh' | grep -v __pycache__ | sort | xargs sha256sum;
+    sha256sum $H/variants.py; } | sha256sum | cut -c1-16
+}
 VARIANTS=(
   reference_rerun
   better_context better_decode_injection better_train_tuned old_better_registry_decode
@@ -23,9 +31,16 @@ for v in "${VARIANTS[@]}"; do
   printf '#!/bin/bash\nexport PYTHONHASHSEED=%s\nexec python3 /home/user/redteam/hardening/variants.py %s "$@"\n' "$seed" "$v" > "$H/methods/$v.sh"
   ARGS+=(--method "$v=$H/methods/$v.sh")
 done
-echo "=== train ($(date +%T))"
-python3 eval/train/evaluate.py "${ARGS[@]}" --scores "$OUT/scores_train.json" --details "$OUT/details_train"
-echo "=== test ($(date +%T))"
-python3 eval/test/evaluate.py "${ARGS[@]}" --scores "$OUT/scores_test.json" --details "$OUT/details_test"
+for slice in train test; do
+  stamp=$(code_hash $slice)
+  if [ -f "$OUT/scores_$slice.json" ] && [ "$(cat "$OUT/stamp_$slice" 2>/dev/null)" = "$stamp" ]; then
+    echo "=== $slice: results for code $stamp already present, skipped"
+    continue
+  fi
+  echo "=== $slice ($(date +%T)) code $stamp"
+  rm -rf "$OUT/scores_$slice.json" "$OUT/details_$slice" "$OUT/stamp_$slice"
+  python3 "eval/$slice/evaluate.py" "${ARGS[@]}" --scores "$OUT/scores_$slice.json" --details "$OUT/details_$slice" \
+    && echo "$stamp" > "$OUT/stamp_$slice"
+done
 echo "=== done ($(date +%T))"
 python3 $H/summarize.py

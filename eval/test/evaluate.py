@@ -26,6 +26,7 @@ import math
 import os
 import re
 import shutil
+import signal
 import stat
 import subprocess
 import sys
@@ -310,7 +311,14 @@ def _check_ranges(block: dict) -> bool:
     return True
 
 
+def _exit_on_signal(signum, frame):
+    # raise SystemExit so that Locked.__exit__ restores eval/test before the process ends
+    raise SystemExit(128 + signum)
+
+
 def main() -> int:
+    for sig in (signal.SIGTERM, signal.SIGINT, signal.SIGHUP):
+        signal.signal(sig, _exit_on_signal)
     ap = argparse.ArgumentParser()
     ap.add_argument("--method", action="append", default=[], help="NAME=PATH of a method entry script (repeatable)")
     ap.add_argument("--scores", type=Path, default=WORKSPACE / "scoring" / "scores_test.json")
