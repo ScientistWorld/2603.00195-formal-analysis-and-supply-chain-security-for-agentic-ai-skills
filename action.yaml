@@ -5,4 +5,4 @@ action: submit
 gpus: 0
 test: false
 milestone: secondary_claims
-notes: "Rerun hardening check after fixing the stale-file assertion in run.sh: reference end to end, baseline, structural checks, audit of 23 variants/shortcuts through both evaluators, validate.py"
+notes: "Rerun after preemption fix (eval/test lock restored on signals/start; resumable audit): reference end to end, hidden test, baseline, checks, test-slice audit of 23 variants (train audit kept), validate.py"
