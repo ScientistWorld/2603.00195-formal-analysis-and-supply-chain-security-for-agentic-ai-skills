@@ -52,5 +52,10 @@
 - Fixed the train/test trust-sensitivity split so held-out `weight_sensitivity_mean_cv` remains representative of the full paper-scale characterization.
 - `python validate.py` and `python validate.py --compare` pass after the scoring correction.
 
+### [2026-11-24 06:50] - secondary_claims
+- Iteration 11 (hardening): the evaluators now run every registered method (`scripts/methods/*.sh`: scan / resolve / trust / lock) on inputs they generate, and recompute all scores; the hidden test is a 1,620-skill corpus generated at test time (opaque ids, labels in memory, evasive / trojanised / relational attacks, benign hard negatives).
+- Restored the paper's method where upstream departed: Phase 3 capability-violation check (declared capabilities parsed), source-to-sink information flow, Definition 7.6 effective trust, pinned lockfile timestamp.
+- Job `fd9fa09e-b3f`: paper table F1 0.9675 (253/270, FPR 0, A11 0.5, A12 0.0); train F1 0.9277; hidden test F1 0.8671 (precision 1.0, FPR 0); all supply-chain guarantees 1.0; audit of 23 variants and shortcuts ordered better > reference > weaker > shortcuts; `validate.py --compare` passed.
+
 ## Stop Justification
 - Completed at milestone `secondary_claims`.

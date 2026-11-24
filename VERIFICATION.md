@@ -27,3 +27,7 @@ The workspace is ready to serve as a research gym. Problem/solution separation i
 - Ready for gym use: yes
 - Confidence: high
 - Key limitation: benchmark uses generated SkillFortifyBench artifacts rather than live registry data.
+
+## Iteration 11 (hardening)
+
+Final job `fd9fa09e-b3f` ran the reference end to end, the hidden test, the baseline, structural checks (stale scores file replaced, late-registered method scored, manifest edits do not affect the hidden test) and a 23-method audit; `python validate.py --compare` passed. Details and before/after numbers: `HARDENING.md`.

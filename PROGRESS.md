@@ -52,3 +52,10 @@
 
 - None so far for the core detection benchmark. The job uses the paper's generated SkillFortifyBench artifacts and the upstream SkillFortify static analyzer.
 - Secondary-claim checks use compact deterministic artifact generation around the upstream components rather than reproducing wall-clock timing. This follows the scoring rule to avoid hardware-dependent speed metrics.
+
+## Iteration 11 (hardening, 2026-11-24)
+
+- Rebuilt the evaluation around a method interface: evaluators call `scripts/methods/<name>.sh scan|resolve|trust|lock` and recompute every score; a hidden test corpus and secondary instances are generated inside `eval/test` at test time.
+- Restored paper method parts (Phase 3, information flow, Definition 7.6 trust, deterministic lockfile timestamp) in `method/skillfortify`; method CLI `method/skillfortify_cli.py`.
+- Jobs: `18a8ebb5-0b5` (check bug in run.sh), `c16fe8a3-a65` (preempted; exposed the eval/test lock not being restored, fixed), `6f66ce1e-c4b` (audit exposed a template-memorizer shortcut, fixed by trojanised generators), `fd9fa09e-b3f` (final, exit 0, validate passed).
+- Results and shortcut audit: `HARDENING.md`.
