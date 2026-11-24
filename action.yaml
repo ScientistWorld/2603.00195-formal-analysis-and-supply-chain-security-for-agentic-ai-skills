@@ -1,8 +1,8 @@
 # Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends.
-action: submit
+action: done
 gpus: 0
 test: false
 milestone: secondary_claims
-notes: "Redteam audit job 2: three clearly-weaker detection variants (no URL check, no URL+no info-flow, no code patterns) through the hidden test"
+notes: "Redteam: better scores higher, but removing info-flow/capability check ties the reference; label leak via paths, kNN memorizer, manifest edits, self-reported secondary claims and unbounded counts all pay. See REDTEAM.md"
