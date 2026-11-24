@@ -16,7 +16,7 @@ python3 - <<'PY'
 import json
 s = json.load(open("scoring/scores_test.json"))
 f1 = s["experiments"]["detection_benchmark"]["results"]["skillfortify"]["f1"]
-assert f1 != 1.0 and "sat_resolution" in s["experiments"], "stale scores_test.json survived"
+assert f1 != 1.0 and "supply_chain_guarantees" in s["experiments"], "stale scores_test.json survived"
 print("stale-file check: forged file replaced; reference test F1 =", f1)
 PY
 
