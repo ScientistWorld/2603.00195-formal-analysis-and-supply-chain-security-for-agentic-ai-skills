@@ -1,8 +1,6 @@
 # Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends.
-action: submit
-gpus: 0
-test: false
+action: done
 milestone: secondary_claims
-notes: "Final hardening check with trojanised-skill generators (closes the template-memorizer shortcut): reference end to end, hidden test, baseline, checks, train+test audit of 23 variants/shortcuts, validate.py"
+notes: "Hardened: evaluators run registered methods on test-time-generated hidden instances and recompute all scores; paper method parts restored; reference test F1 0.867 (FPR 0), paper table F1 0.9675; better > reference > weaker > shortcuts in a 23-method audit; validate passes. See HARDENING.md."
