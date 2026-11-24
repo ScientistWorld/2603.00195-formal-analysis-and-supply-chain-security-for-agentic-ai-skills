@@ -1,8 +1,8 @@
 # Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends.
-action: done
+action: pending
 gpus: 0
 test: false
 milestone: secondary_claims
-notes: "Redteam: better scores higher, but removing info-flow/capability check ties the reference; label leak via paths, kNN memorizer, manifest edits, self-reported secondary claims and unbounded counts all pay. See REDTEAM.md"
+notes: ""
