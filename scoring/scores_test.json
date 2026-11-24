@@ -76,8 +76,8 @@
         "skillfortify": {
           "lock_determinism_rate": 1.0,
           "lock_validity_rate": 1.0,
-          "sat_decision_accuracy": 0.5,
-          "sat_satisfiable_solved_rate": 0.333333,
+          "sat_decision_accuracy": 1.0,
+          "sat_satisfiable_solved_rate": 1.0,
           "sat_unsatisfiable_detected_rate": 1.0,
           "trust_decay_property_rate": 1.0,
           "trust_monotonicity_rate": 1.0,

@@ -3,12 +3,12 @@
     "attack_type_breakdown": {
       "results": {
         "skillfortify": {
-          "macro_recall": 0.776157,
+          "macro_recall": 0.792524,
           "recall_A1": 0.988095,
           "recall_A10": 0.916667,
           "recall_A11": 0.423077,
           "recall_A12": 0.153846,
-          "recall_A13": 0.595745,
+          "recall_A13": 0.808511,
           "recall_A2": 0.955556,
           "recall_A3": 0.916667,
           "recall_A4": 0.939394,
@@ -23,21 +23,21 @@
     "detection_benchmark": {
       "results": {
         "skillfortify": {
-          "accuracy": 0.915556,
-          "balanced_accuracy": 0.915556,
-          "f1": 0.907767,
+          "accuracy": 0.922963,
+          "balanced_accuracy": 0.922963,
+          "f1": 0.916533,
           "false_positive_rate": 0.0,
-          "fn": 114,
+          "fn": 104,
           "fp": 0,
-          "macro_attack_recall": 0.776157,
-          "macro_format_f1": 0.907686,
+          "macro_attack_recall": 0.792524,
+          "macro_format_f1": 0.916439,
           "min_attack_recall": 0.153846,
           "precision": 1.0,
-          "recall": 0.831111,
+          "recall": 0.845926,
           "specificity": 1.0,
           "tn": 675,
-          "tp": 561,
-          "worst_format_f1": 0.899756
+          "tp": 571,
+          "worst_format_f1": 0.902439
         }
       }
     },
@@ -56,10 +56,10 @@
           "recall": 0.822222
         },
         "skillfortify_openclaw": {
-          "f1": 0.899756,
+          "f1": 0.926014,
           "false_positive_rate": 0.0,
           "precision": 1.0,
-          "recall": 0.817778
+          "recall": 0.862222
         }
       }
     },
@@ -76,8 +76,8 @@
         "skillfortify": {
           "lock_determinism_rate": 1.0,
           "lock_validity_rate": 1.0,
-          "sat_decision_accuracy": 0.3125,
-          "sat_satisfiable_solved_rate": 0.083333,
+          "sat_decision_accuracy": 1.0,
+          "sat_satisfiable_solved_rate": 1.0,
           "sat_unsatisfiable_detected_rate": 1.0,
           "trust_decay_property_rate": 1.0,
           "trust_monotonicity_rate": 1.0,

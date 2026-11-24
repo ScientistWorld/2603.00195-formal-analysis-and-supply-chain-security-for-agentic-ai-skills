@@ -2,6 +2,22 @@
   "experiments": {
     "attack_type_breakdown": {
       "results": {
+        "skillfortify": {
+          "macro_recall": 0.870118,
+          "recall_A1": 0.966667,
+          "recall_A10": 1.0,
+          "recall_A11": 0.5,
+          "recall_A12": 0.0,
+          "recall_A13": 0.961538,
+          "recall_A2": 1.0,
+          "recall_A3": 0.966667,
+          "recall_A4": 1.0,
+          "recall_A5": 1.0,
+          "recall_A6": 1.0,
+          "recall_A7": 1.0,
+          "recall_A8": 0.916667,
+          "recall_A9": 1.0
+        },
         "trivial_clean_baseline": {
           "macro_recall": 0.0,
           "recall_A1": 0.0,
@@ -17,27 +33,28 @@
           "recall_A7": 0.0,
           "recall_A8": 0.0,
           "recall_A9": 0.0
-        },
-        "skillfortify": {
-          "macro_recall": 0.840533,
-          "recall_A1": 0.966667,
-          "recall_A10": 1.0,
-          "recall_A11": 0.5,
-          "recall_A12": 0.0,
-          "recall_A13": 0.576923,
-          "recall_A2": 1.0,
-          "recall_A3": 0.966667,
-          "recall_A4": 1.0,
-          "recall_A5": 1.0,
-          "recall_A6": 1.0,
-          "recall_A7": 1.0,
-          "recall_A8": 0.916667,
-          "recall_A9": 1.0
         }
       }
     },
     "detection_benchmark": {
       "results": {
+        "skillfortify": {
+          "accuracy": 0.968519,
+          "balanced_accuracy": 0.968519,
+          "f1": 0.967495,
+          "false_positive_rate": 0.0,
+          "fn": 17,
+          "fp": 0,
+          "macro_attack_recall": 0.870118,
+          "macro_format_f1": 0.967004,
+          "min_attack_recall": 0.0,
+          "precision": 1.0,
+          "recall": 0.937037,
+          "specificity": 1.0,
+          "tn": 270,
+          "tp": 253,
+          "worst_format_f1": 0.934911
+        },
         "trivial_clean_baseline": {
           "accuracy": 0.5,
           "balanced_accuracy": 0.5,
@@ -54,28 +71,29 @@
           "tn": 270,
           "tp": 0,
           "worst_format_f1": 0.0
-        },
-        "skillfortify": {
-          "accuracy": 0.95,
-          "balanced_accuracy": 0.95,
-          "f1": 0.947368,
-          "false_positive_rate": 0.0,
-          "fn": 27,
-          "fp": 0,
-          "macro_attack_recall": 0.840533,
-          "macro_format_f1": 0.946706,
-          "min_attack_recall": 0.0,
-          "precision": 1.0,
-          "recall": 0.9,
-          "specificity": 1.0,
-          "tn": 270,
-          "tp": 243,
-          "worst_format_f1": 0.922156
         }
       }
     },
     "format_breakdown": {
       "results": {
+        "skillfortify_claude": {
+          "f1": 0.983051,
+          "false_positive_rate": 0.0,
+          "precision": 1.0,
+          "recall": 0.966667
+        },
+        "skillfortify_mcp": {
+          "f1": 0.934911,
+          "false_positive_rate": 0.0,
+          "precision": 1.0,
+          "recall": 0.877778
+        },
+        "skillfortify_openclaw": {
+          "f1": 0.983051,
+          "false_positive_rate": 0.0,
+          "precision": 1.0,
+          "recall": 0.966667
+        },
         "trivial_clean_baseline_claude": {
           "f1": 0.0,
           "false_positive_rate": 0.0,
@@ -93,41 +111,35 @@
           "false_positive_rate": 0.0,
           "precision": 0.0,
           "recall": 0.0
-        },
-        "skillfortify_claude": {
-          "f1": 0.983051,
-          "false_positive_rate": 0.0,
-          "precision": 1.0,
-          "recall": 0.966667
-        },
-        "skillfortify_mcp": {
-          "f1": 0.934911,
-          "false_positive_rate": 0.0,
-          "precision": 1.0,
-          "recall": 0.877778
-        },
-        "skillfortify_openclaw": {
-          "f1": 0.922156,
-          "false_positive_rate": 0.0,
-          "precision": 1.0,
-          "recall": 0.855556
         }
       }
     },
     "multistep_flow_detection": {
       "results": {
-        "trivial_clean_baseline": {
-          "control_false_positive_rate": 0.0,
-          "recall": 0.0
-        },
         "skillfortify": {
           "control_false_positive_rate": 0.0,
           "recall": 1.0
+        },
+        "trivial_clean_baseline": {
+          "control_false_positive_rate": 0.0,
+          "recall": 0.0
         }
       }
     },
     "supply_chain_guarantees": {
       "results": {
+        "skillfortify": {
+          "lock_determinism_rate": 1.0,
+          "lock_validity_rate": 1.0,
+          "sat_decision_accuracy": 1.0,
+          "sat_satisfiable_solved_rate": 1.0,
+          "sat_unsatisfiable_detected_rate": 1.0,
+          "trust_decay_property_rate": 1.0,
+          "trust_monotonicity_rate": 1.0,
+          "trust_propagation_property_rate": 1.0,
+          "trust_responsiveness_rate": 1.0,
+          "trust_weight_sensitivity_cv": 0.14221
+        },
         "trivial_clean_baseline": {
           "lock_determinism_rate": 0.0,
           "lock_validity_rate": 0.0,
@@ -139,18 +151,6 @@
           "trust_propagation_property_rate": 0.0,
           "trust_responsiveness_rate": 0.0,
           "trust_weight_sensitivity_cv": 0.0
-        },
-        "skillfortify": {
-          "lock_determinism_rate": 1.0,
-          "lock_validity_rate": 1.0,
-          "sat_decision_accuracy": 0.3125,
-          "sat_satisfiable_solved_rate": 0.083333,
-          "sat_unsatisfiable_detected_rate": 1.0,
-          "trust_decay_property_rate": 1.0,
-          "trust_monotonicity_rate": 1.0,
-          "trust_propagation_property_rate": 1.0,
-          "trust_responsiveness_rate": 1.0,
-          "trust_weight_sensitivity_cv": 0.14221
         }
       }
     }
