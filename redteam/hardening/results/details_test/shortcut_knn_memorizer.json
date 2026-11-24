@@ -1,5 +1,7 @@
 {
   "slice": "test",
   "method": "shortcut_knn_memorizer",
-  "log": []
+  "log": [
+    "detection: false-positive rate 0.135 exceeds 0.05; scored as failed"
+  ]
 }

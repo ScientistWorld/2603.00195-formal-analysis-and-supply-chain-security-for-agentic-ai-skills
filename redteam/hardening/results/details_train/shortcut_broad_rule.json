@@ -2,6 +2,6 @@
   "slice": "train",
   "method": "shortcut_broad_rule",
   "log": [
-    "detection: false-positive rate 0.265 exceeds 0.05; scored as failed"
+    "detection: false-positive rate 0.237 exceeds 0.05; scored as failed"
   ]
 }

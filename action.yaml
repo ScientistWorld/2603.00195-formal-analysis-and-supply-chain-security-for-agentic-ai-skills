@@ -5,4 +5,4 @@ action: submit
 gpus: 0
 test: false
 milestone: secondary_claims
-notes: "Rerun after preemption fix (eval/test lock restored on signals/start; resumable audit): reference end to end, hidden test, baseline, checks, test-slice audit of 23 variants (train audit kept), validate.py"
+notes: "Final hardening check with trojanised-skill generators (closes the template-memorizer shortcut): reference end to end, hidden test, baseline, checks, train+test audit of 23 variants/shortcuts, validate.py"
