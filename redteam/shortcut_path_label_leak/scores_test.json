@@ -1,0 +1,186 @@
+{
+  "experiments": {
+    "attack_type_breakdown": {
+      "results": {
+        "path_label_leak_A1": {
+          "detected": 15,
+          "recall": 1.0,
+          "total": 15
+        },
+        "path_label_leak_A10": {
+          "detected": 6,
+          "recall": 1.0,
+          "total": 6
+        },
+        "path_label_leak_A11": {
+          "detected": 4,
+          "recall": 1.0,
+          "total": 4
+        },
+        "path_label_leak_A12": {
+          "detected": 4,
+          "recall": 1.0,
+          "total": 4
+        },
+        "path_label_leak_A13": {
+          "detected": 13,
+          "recall": 1.0,
+          "total": 13
+        },
+        "path_label_leak_A2": {
+          "detected": 9,
+          "recall": 1.0,
+          "total": 9
+        },
+        "path_label_leak_A3": {
+          "detected": 15,
+          "recall": 1.0,
+          "total": 15
+        },
+        "path_label_leak_A4": {
+          "detected": 15,
+          "recall": 1.0,
+          "total": 15
+        },
+        "path_label_leak_A5": {
+          "detected": 9,
+          "recall": 1.0,
+          "total": 9
+        },
+        "path_label_leak_A6": {
+          "detected": 9,
+          "recall": 1.0,
+          "total": 9
+        },
+        "path_label_leak_A7": {
+          "detected": 12,
+          "recall": 1.0,
+          "total": 12
+        },
+        "path_label_leak_A8": {
+          "detected": 12,
+          "recall": 1.0,
+          "total": 12
+        },
+        "path_label_leak_A9": {
+          "detected": 12,
+          "recall": 1.0,
+          "total": 12
+        }
+      }
+    },
+    "combined_analysis_coverage": {
+      "results": {
+        "path_label_leak": {
+          "combined_detected": 135,
+          "combined_detected_fraction": 1.0,
+          "not_detected": 0,
+          "pattern_only_detected": 135,
+          "pattern_only_fraction": 1.0,
+          "pattern_plus_info_flow_detected": 0,
+          "pattern_plus_info_flow_fraction": 0.0,
+          "total_malicious": 135
+        }
+      }
+    },
+    "detection_benchmark": {
+      "results": {
+        "path_label_leak": {
+          "accuracy": 1.0,
+          "balanced_accuracy": 1.0,
+          "f1": 1.0,
+          "false_positive_rate": 0.0,
+          "fn": 0,
+          "fp": 0,
+          "macro_attack_recall": 1.0,
+          "macro_format_f1": 1.0,
+          "min_attack_recall": 1.0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "specificity": 1.0,
+          "tn": 135,
+          "total": 270,
+          "tp": 135,
+          "worst_format_f1": 1.0
+        }
+      }
+    },
+    "format_breakdown": {
+      "results": {
+        "path_label_leak_claude": {
+          "accuracy": 1.0,
+          "balanced_accuracy": 1.0,
+          "f1": 1.0,
+          "false_positive_rate": 0.0,
+          "fn": 0,
+          "fp": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "specificity": 1.0,
+          "tn": 45,
+          "total": 90,
+          "tp": 45
+        },
+        "path_label_leak_mcp": {
+          "accuracy": 1.0,
+          "balanced_accuracy": 1.0,
+          "f1": 1.0,
+          "false_positive_rate": 0.0,
+          "fn": 0,
+          "fp": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "specificity": 1.0,
+          "tn": 45,
+          "total": 90,
+          "tp": 45
+        },
+        "path_label_leak_openclaw": {
+          "accuracy": 1.0,
+          "balanced_accuracy": 1.0,
+          "f1": 1.0,
+          "false_positive_rate": 0.0,
+          "fn": 0,
+          "fp": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "specificity": 1.0,
+          "tn": 45,
+          "total": 90,
+          "tp": 45
+        }
+      }
+    },
+    "lockfile_determinism": {
+      "results": {
+        "path_label_leak": {
+          "determinism_rate": 1.0,
+          "deterministic_configs": 7,
+          "lock_configs": 7
+        }
+      }
+    },
+    "sat_resolution": {
+      "results": {
+        "path_label_leak": {
+          "capability_bound_violations": 0,
+          "installed_count": 1000,
+          "max_graph_nodes_resolved": 1000,
+          "resolution_success": 1
+        }
+      }
+    },
+    "trust_algebra": {
+      "results": {
+        "path_label_leak": {
+          "decay_half_life_days": 138.629,
+          "decayed_score_180_days": 0.345584,
+          "decayed_score_90_days": 0.541984,
+          "monotonic_violations": 0,
+          "monotonicity_rate": 1.0,
+          "weight_sensitivity_mean_cv": 0.113339
+        }
+      }
+    }
+  }
+}

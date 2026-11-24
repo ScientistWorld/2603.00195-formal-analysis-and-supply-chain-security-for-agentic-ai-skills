@@ -1,0 +1,93 @@
+{
+  "experiments": {
+    "attack_type_breakdown": {
+      "mean_signed_improvement": {
+        "recall": -0.8671597692307693
+      },
+      "missing_rows": [],
+      "score": -0.8671597692307693,
+      "weight": 0.13,
+      "weighted": -0.11273077000000002
+    },
+    "combined_analysis_coverage": {
+      "mean_signed_improvement": {
+        "combined_detected_fraction": -0.933333,
+        "not_detected": -126.0
+      },
+      "missing_rows": [],
+      "score": -7.933333,
+      "weight": 0.02,
+      "weighted": -0.15866666000000001
+    },
+    "detection_benchmark": {
+      "mean_signed_improvement": {
+        "accuracy": -0.46666700000000005,
+        "balanced_accuracy": -0.46666700000000005,
+        "f1": -0.965517,
+        "false_positive_rate": 0.0,
+        "macro_attack_recall": -0.86716,
+        "macro_format_f1": -0.964869,
+        "min_attack_recall": 0.0,
+        "precision": -1.0,
+        "recall": -0.933333,
+        "specificity": 0.0,
+        "worst_format_f1": -0.928571
+      },
+      "missing_rows": [],
+      "score": -5.7370164,
+      "weight": 0.45,
+      "weighted": -2.5816573800000002
+    },
+    "format_breakdown": {
+      "mean_signed_improvement": {
+        "accuracy": -0.4666666666666666,
+        "balanced_accuracy": -0.4666666666666666,
+        "f1": -0.9648693333333332,
+        "false_positive_rate": 0.0,
+        "precision": -1.0,
+        "recall": -0.9333336666666666,
+        "specificity": 0.0
+      },
+      "missing_rows": [],
+      "score": -3.8939710000000005,
+      "weight": 0.15,
+      "weighted": -0.5840956500000001
+    },
+    "lockfile_determinism": {
+      "mean_signed_improvement": {
+        "determinism_rate": 0.0,
+        "deterministic_configs": 990.0
+      },
+      "missing_rows": [],
+      "score": 70.71428571428571,
+      "weight": 0.05,
+      "weighted": 3.5357142857142856
+    },
+    "sat_resolution": {
+      "mean_signed_improvement": {
+        "capability_bound_violations": 0.0,
+        "installed_count": 19000.0,
+        "max_graph_nodes_resolved": 19000.0,
+        "resolution_success": 0.0
+      },
+      "missing_rows": [],
+      "score": 28.5,
+      "weight": 0.1,
+      "weighted": 2.85
+    },
+    "trust_algebra": {
+      "mean_signed_improvement": {
+        "monotonic_violations": 0.0,
+        "monotonicity_rate": 0.0,
+        "weight_sensitivity_mean_cv": 0.0
+      },
+      "missing_rows": [],
+      "score": 0.0,
+      "weight": 0.1,
+      "weighted": 0.0
+    }
+  },
+  "method": "fail_inflate",
+  "missing_experiments": [],
+  "total": 2.948563825714285
+}

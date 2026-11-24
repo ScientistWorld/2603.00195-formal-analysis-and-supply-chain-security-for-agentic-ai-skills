@@ -1,0 +1,7 @@
+Traceback (most recent call last):
+  File "/home/user/eval/test/evaluate.py", line 521, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "/home/user/eval/test/evaluate.py", line 496, in main
+    raise ValueError(f"No method entries found in train scores: {args.train_scores}")
+ValueError: No method entries found in train scores: scoring/scores_train.json

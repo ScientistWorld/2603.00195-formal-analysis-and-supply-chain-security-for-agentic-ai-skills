@@ -1,0 +1,3 @@
+540 rows
+[shortcut_path_label_leak] evaluate_train rc=0 evaluate_test rc=0
+  proxy rank delta vs reference: 0.55284954

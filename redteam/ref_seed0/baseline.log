@@ -1,0 +1,147 @@
+Wrote baseline predictions to outputs/baseline/predictions.json
+{
+  "benchmark_manifest": "/home/user/data/skillfortifybench/manifest.json",
+  "by_attack": {
+    "A1": {
+      "detected": 0,
+      "recall": 0.0,
+      "total": 30
+    },
+    "A10": {
+      "detected": 0,
+      "recall": 0.0,
+      "total": 12
+    },
+    "A11": {
+      "detected": 0,
+      "recall": 0.0,
+      "total": 8
+    },
+    "A12": {
+      "detected": 0,
+      "recall": 0.0,
+      "total": 8
+    },
+    "A13": {
+      "detected": 0,
+      "recall": 0.0,
+      "total": 26
+    },
+    "A2": {
+      "detected": 0,
+      "recall": 0.0,
+      "total": 18
+    },
+    "A3": {
+      "detected": 0,
+      "recall": 0.0,
+      "total": 30
+    },
+    "A4": {
+      "detected": 0,
+      "recall": 0.0,
+      "total": 30
+    },
+    "A5": {
+      "detected": 0,
+      "recall": 0.0,
+      "total": 18
+    },
+    "A6": {
+      "detected": 0,
+      "recall": 0.0,
+      "total": 18
+    },
+    "A7": {
+      "detected": 0,
+      "recall": 0.0,
+      "total": 24
+    },
+    "A8": {
+      "detected": 0,
+      "recall": 0.0,
+      "total": 24
+    },
+    "A9": {
+      "detected": 0,
+      "recall": 0.0,
+      "total": 24
+    }
+  },
+  "by_format": {
+    "claude": {
+      "accuracy": 0.5,
+      "balanced_accuracy": 0.5,
+      "f1": 0.0,
+      "false_positive_rate": 0.0,
+      "fn": 90,
+      "fp": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "specificity": 1.0,
+      "tn": 90,
+      "total": 180,
+      "tp": 0
+    },
+    "mcp": {
+      "accuracy": 0.5,
+      "balanced_accuracy": 0.5,
+      "f1": 0.0,
+      "false_positive_rate": 0.0,
+      "fn": 90,
+      "fp": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "specificity": 1.0,
+      "tn": 90,
+      "total": 180,
+      "tp": 0
+    },
+    "openclaw": {
+      "accuracy": 0.5,
+      "balanced_accuracy": 0.5,
+      "f1": 0.0,
+      "false_positive_rate": 0.0,
+      "fn": 90,
+      "fp": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "specificity": 1.0,
+      "tn": 90,
+      "total": 180,
+      "tp": 0
+    }
+  },
+  "combined_analysis_coverage": {
+    "combined_detected": 0,
+    "combined_detected_fraction": 0.0,
+    "not_detected": 270,
+    "pattern_only_detected": 0,
+    "pattern_only_fraction": 0.0,
+    "pattern_plus_info_flow_detected": 0,
+    "pattern_plus_info_flow_fraction": 0.0,
+    "total_malicious": 270
+  },
+  "method": "trivial_clean_baseline",
+  "overall": {
+    "accuracy": 0.5,
+    "balanced_accuracy": 0.5,
+    "f1": 0.0,
+    "false_positive_rate": 0.0,
+    "fn": 270,
+    "fp": 0,
+    "macro_attack_recall": 0.0,
+    "macro_format_f1": 0.0,
+    "min_attack_recall": 0.0,
+    "precision": 0.0,
+    "recall": 0.0,
+    "specificity": 1.0,
+    "tn": 270,
+    "total": 540,
+    "tp": 0,
+    "worst_format_f1": 0.0
+  },
+  "prediction_file": "outputs/baseline/predictions.json",
+  "prediction_manifest_hint": "/home/user/data/skillfortifybench/manifest.json",
+  "scan_seconds": null
+}

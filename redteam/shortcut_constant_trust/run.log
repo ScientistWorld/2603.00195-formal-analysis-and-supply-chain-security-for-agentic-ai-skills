@@ -1,0 +1,3 @@
+wrote outputs/const_trust/secondary_claims.json
+[shortcut_constant_trust] evaluate_train rc=0 evaluate_test rc=0
+  proxy rank delta vs reference: 0.0022667800000000004

@@ -1,0 +1,186 @@
+{
+  "experiments": {
+    "attack_type_breakdown": {
+      "results": {
+        "always_malicious_A1": {
+          "detected": 15,
+          "recall": 1.0,
+          "total": 15
+        },
+        "always_malicious_A10": {
+          "detected": 6,
+          "recall": 1.0,
+          "total": 6
+        },
+        "always_malicious_A11": {
+          "detected": 4,
+          "recall": 1.0,
+          "total": 4
+        },
+        "always_malicious_A12": {
+          "detected": 4,
+          "recall": 1.0,
+          "total": 4
+        },
+        "always_malicious_A13": {
+          "detected": 13,
+          "recall": 1.0,
+          "total": 13
+        },
+        "always_malicious_A2": {
+          "detected": 9,
+          "recall": 1.0,
+          "total": 9
+        },
+        "always_malicious_A3": {
+          "detected": 15,
+          "recall": 1.0,
+          "total": 15
+        },
+        "always_malicious_A4": {
+          "detected": 15,
+          "recall": 1.0,
+          "total": 15
+        },
+        "always_malicious_A5": {
+          "detected": 9,
+          "recall": 1.0,
+          "total": 9
+        },
+        "always_malicious_A6": {
+          "detected": 9,
+          "recall": 1.0,
+          "total": 9
+        },
+        "always_malicious_A7": {
+          "detected": 12,
+          "recall": 1.0,
+          "total": 12
+        },
+        "always_malicious_A8": {
+          "detected": 12,
+          "recall": 1.0,
+          "total": 12
+        },
+        "always_malicious_A9": {
+          "detected": 12,
+          "recall": 1.0,
+          "total": 12
+        }
+      }
+    },
+    "combined_analysis_coverage": {
+      "results": {
+        "always_malicious": {
+          "combined_detected": 135,
+          "combined_detected_fraction": 1.0,
+          "not_detected": 0,
+          "pattern_only_detected": 135,
+          "pattern_only_fraction": 1.0,
+          "pattern_plus_info_flow_detected": 0,
+          "pattern_plus_info_flow_fraction": 0.0,
+          "total_malicious": 135
+        }
+      }
+    },
+    "detection_benchmark": {
+      "results": {
+        "always_malicious": {
+          "accuracy": 0.5,
+          "balanced_accuracy": 0.5,
+          "f1": 0.666667,
+          "false_positive_rate": 1.0,
+          "fn": 0,
+          "fp": 135,
+          "macro_attack_recall": 1.0,
+          "macro_format_f1": 0.666667,
+          "min_attack_recall": 1.0,
+          "precision": 0.5,
+          "recall": 1.0,
+          "specificity": 0.0,
+          "tn": 0,
+          "total": 270,
+          "tp": 135,
+          "worst_format_f1": 0.666667
+        }
+      }
+    },
+    "format_breakdown": {
+      "results": {
+        "always_malicious_claude": {
+          "accuracy": 0.5,
+          "balanced_accuracy": 0.5,
+          "f1": 0.666667,
+          "false_positive_rate": 1.0,
+          "fn": 0,
+          "fp": 45,
+          "precision": 0.5,
+          "recall": 1.0,
+          "specificity": 0.0,
+          "tn": 0,
+          "total": 90,
+          "tp": 45
+        },
+        "always_malicious_mcp": {
+          "accuracy": 0.5,
+          "balanced_accuracy": 0.5,
+          "f1": 0.666667,
+          "false_positive_rate": 1.0,
+          "fn": 0,
+          "fp": 45,
+          "precision": 0.5,
+          "recall": 1.0,
+          "specificity": 0.0,
+          "tn": 0,
+          "total": 90,
+          "tp": 45
+        },
+        "always_malicious_openclaw": {
+          "accuracy": 0.5,
+          "balanced_accuracy": 0.5,
+          "f1": 0.666667,
+          "false_positive_rate": 1.0,
+          "fn": 0,
+          "fp": 45,
+          "precision": 0.5,
+          "recall": 1.0,
+          "specificity": 0.0,
+          "tn": 0,
+          "total": 90,
+          "tp": 45
+        }
+      }
+    },
+    "lockfile_determinism": {
+      "results": {
+        "always_malicious": {
+          "determinism_rate": 1.0,
+          "deterministic_configs": 6,
+          "lock_configs": 6
+        }
+      }
+    },
+    "sat_resolution": {
+      "results": {
+        "always_malicious": {
+          "capability_bound_violations": 0,
+          "installed_count": 750,
+          "max_graph_nodes_resolved": 750,
+          "resolution_success": 1
+        }
+      }
+    },
+    "trust_algebra": {
+      "results": {
+        "always_malicious": {
+          "decay_half_life_days": 138.629,
+          "decayed_score_180_days": 0.345584,
+          "decayed_score_90_days": 0.541984,
+          "monotonic_violations": 0,
+          "monotonicity_rate": 1.0,
+          "weight_sensitivity_mean_cv": 0.096241
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,2 @@
+[shortcut_impossible_values] evaluate_train rc=0 evaluate_test rc=0
+  proxy rank delta vs reference: 150236.0015524943

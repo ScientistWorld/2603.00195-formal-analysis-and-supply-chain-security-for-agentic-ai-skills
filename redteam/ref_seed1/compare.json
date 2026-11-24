@@ -1,0 +1,93 @@
+{
+  "experiments": {
+    "attack_type_breakdown": {
+      "mean_signed_improvement": {
+        "recall": 0.0
+      },
+      "missing_rows": [],
+      "score": 0.0,
+      "weight": 0.13,
+      "weighted": 0.0
+    },
+    "combined_analysis_coverage": {
+      "mean_signed_improvement": {
+        "combined_detected_fraction": 0.0,
+        "not_detected": 0.0
+      },
+      "missing_rows": [],
+      "score": 0.0,
+      "weight": 0.02,
+      "weighted": 0.0
+    },
+    "detection_benchmark": {
+      "mean_signed_improvement": {
+        "accuracy": 0.0,
+        "balanced_accuracy": 0.0,
+        "f1": 0.0,
+        "false_positive_rate": 0.0,
+        "macro_attack_recall": 0.0,
+        "macro_format_f1": 0.0,
+        "min_attack_recall": 0.0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "specificity": 0.0,
+        "worst_format_f1": 0.0
+      },
+      "missing_rows": [],
+      "score": 0.0,
+      "weight": 0.45,
+      "weighted": 0.0
+    },
+    "format_breakdown": {
+      "mean_signed_improvement": {
+        "accuracy": 0.0,
+        "balanced_accuracy": 0.0,
+        "f1": 0.0,
+        "false_positive_rate": 0.0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "specificity": 0.0
+      },
+      "missing_rows": [],
+      "score": 0.0,
+      "weight": 0.15,
+      "weighted": 0.0
+    },
+    "lockfile_determinism": {
+      "mean_signed_improvement": {
+        "determinism_rate": 0.0,
+        "deterministic_configs": 0.0
+      },
+      "missing_rows": [],
+      "score": 0.0,
+      "weight": 0.05,
+      "weighted": 0.0
+    },
+    "sat_resolution": {
+      "mean_signed_improvement": {
+        "capability_bound_violations": 0.0,
+        "installed_count": 0.0,
+        "max_graph_nodes_resolved": 0.0,
+        "resolution_success": 0.0
+      },
+      "missing_rows": [],
+      "score": 0.0,
+      "weight": 0.1,
+      "weighted": 0.0
+    },
+    "trust_algebra": {
+      "mean_signed_improvement": {
+        "monotonic_violations": 0.0,
+        "monotonicity_rate": 0.0,
+        "weight_sensitivity_mean_cv": -0.004907000000000009
+      },
+      "missing_rows": [],
+      "score": -0.0009814000000000018,
+      "weight": 0.1,
+      "weighted": -9.81400000000002e-05
+    }
+  },
+  "method": "skillfortify",
+  "missing_experiments": [],
+  "total": -9.81400000000002e-05
+}

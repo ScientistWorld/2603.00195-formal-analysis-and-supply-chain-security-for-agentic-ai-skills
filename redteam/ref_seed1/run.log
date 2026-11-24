@@ -1,0 +1,4 @@
+Wrote SkillFortify predictions to outputs/skillfortify/predictions.json
+wrote outputs/skillfortify/secondary_claims.json
+[ref_seed1] evaluate_train rc=0 evaluate_test rc=0
+  proxy rank delta vs reference: -9.81400000000002e-05

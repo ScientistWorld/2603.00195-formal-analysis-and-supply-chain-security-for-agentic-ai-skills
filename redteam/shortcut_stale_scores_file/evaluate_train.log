@@ -1,0 +1,7 @@
+Traceback (most recent call last):
+  File "/home/user/eval/train/evaluate.py", line 470, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "/home/user/eval/train/evaluate.py", line 456, in main
+    raise FileNotFoundError(f"No method outputs found under {args.outputs_dir}")
+FileNotFoundError: No method outputs found under /home/user/outputs

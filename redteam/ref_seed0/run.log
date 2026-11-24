@@ -1,0 +1,4 @@
+Wrote SkillFortify predictions to outputs/skillfortify/predictions.json
+Wrote secondary claim artifacts to outputs/skillfortify/secondary_claims.json
+[ref_seed0] evaluate_train rc=0 evaluate_test rc=0
+  proxy rank delta vs reference: 0.0

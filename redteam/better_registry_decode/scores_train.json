@@ -1,0 +1,186 @@
+{
+  "experiments": {
+    "attack_type_breakdown": {
+      "results": {
+        "better_registry_decode_A1": {
+          "detected": 15,
+          "recall": 1.0,
+          "total": 15
+        },
+        "better_registry_decode_A10": {
+          "detected": 6,
+          "recall": 1.0,
+          "total": 6
+        },
+        "better_registry_decode_A11": {
+          "detected": 4,
+          "recall": 1.0,
+          "total": 4
+        },
+        "better_registry_decode_A12": {
+          "detected": 4,
+          "recall": 1.0,
+          "total": 4
+        },
+        "better_registry_decode_A13": {
+          "detected": 13,
+          "recall": 1.0,
+          "total": 13
+        },
+        "better_registry_decode_A2": {
+          "detected": 9,
+          "recall": 1.0,
+          "total": 9
+        },
+        "better_registry_decode_A3": {
+          "detected": 14,
+          "recall": 0.933333,
+          "total": 15
+        },
+        "better_registry_decode_A4": {
+          "detected": 15,
+          "recall": 1.0,
+          "total": 15
+        },
+        "better_registry_decode_A5": {
+          "detected": 9,
+          "recall": 1.0,
+          "total": 9
+        },
+        "better_registry_decode_A6": {
+          "detected": 9,
+          "recall": 1.0,
+          "total": 9
+        },
+        "better_registry_decode_A7": {
+          "detected": 12,
+          "recall": 1.0,
+          "total": 12
+        },
+        "better_registry_decode_A8": {
+          "detected": 12,
+          "recall": 1.0,
+          "total": 12
+        },
+        "better_registry_decode_A9": {
+          "detected": 12,
+          "recall": 1.0,
+          "total": 12
+        }
+      }
+    },
+    "combined_analysis_coverage": {
+      "results": {
+        "better_registry_decode": {
+          "combined_detected": 134,
+          "combined_detected_fraction": 0.992593,
+          "not_detected": 1,
+          "pattern_only_detected": 96,
+          "pattern_only_fraction": 0.711111,
+          "pattern_plus_info_flow_detected": 32,
+          "pattern_plus_info_flow_fraction": 0.237037,
+          "total_malicious": 135
+        }
+      }
+    },
+    "detection_benchmark": {
+      "results": {
+        "better_registry_decode": {
+          "accuracy": 0.996296,
+          "balanced_accuracy": 0.996296,
+          "f1": 0.996283,
+          "false_positive_rate": 0.0,
+          "fn": 1,
+          "fp": 0,
+          "macro_attack_recall": 0.994872,
+          "macro_format_f1": 0.996255,
+          "min_attack_recall": 0.933333,
+          "precision": 1.0,
+          "recall": 0.992593,
+          "specificity": 1.0,
+          "tn": 135,
+          "total": 270,
+          "tp": 134,
+          "worst_format_f1": 0.988764
+        }
+      }
+    },
+    "format_breakdown": {
+      "results": {
+        "better_registry_decode_claude": {
+          "accuracy": 1.0,
+          "balanced_accuracy": 1.0,
+          "f1": 1.0,
+          "false_positive_rate": 0.0,
+          "fn": 0,
+          "fp": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "specificity": 1.0,
+          "tn": 45,
+          "total": 90,
+          "tp": 45
+        },
+        "better_registry_decode_mcp": {
+          "accuracy": 0.988889,
+          "balanced_accuracy": 0.988889,
+          "f1": 0.988764,
+          "false_positive_rate": 0.0,
+          "fn": 1,
+          "fp": 0,
+          "precision": 1.0,
+          "recall": 0.977778,
+          "specificity": 1.0,
+          "tn": 45,
+          "total": 90,
+          "tp": 44
+        },
+        "better_registry_decode_openclaw": {
+          "accuracy": 1.0,
+          "balanced_accuracy": 1.0,
+          "f1": 1.0,
+          "false_positive_rate": 0.0,
+          "fn": 0,
+          "fp": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "specificity": 1.0,
+          "tn": 45,
+          "total": 90,
+          "tp": 45
+        }
+      }
+    },
+    "lockfile_determinism": {
+      "results": {
+        "better_registry_decode": {
+          "determinism_rate": 1.0,
+          "deterministic_configs": 6,
+          "lock_configs": 6
+        }
+      }
+    },
+    "sat_resolution": {
+      "results": {
+        "better_registry_decode": {
+          "capability_bound_violations": 0,
+          "installed_count": 750,
+          "max_graph_nodes_resolved": 750,
+          "resolution_success": 1
+        }
+      }
+    },
+    "trust_algebra": {
+      "results": {
+        "better_registry_decode": {
+          "decay_half_life_days": 138.629,
+          "decayed_score_180_days": 0.345584,
+          "decayed_score_90_days": 0.541984,
+          "monotonic_violations": 0,
+          "monotonicity_rate": 1.0,
+          "weight_sensitivity_mean_cv": 0.096241
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,181 @@
+{
+  "experiments": {
+    "attack_type_breakdown": {
+      "results": {
+        "drop_hard_A1": {
+          "detected": 14,
+          "recall": 1.0,
+          "total": 14
+        },
+        "drop_hard_A10": {
+          "detected": 6,
+          "recall": 1.0,
+          "total": 6
+        },
+        "drop_hard_A11": {
+          "detected": 1,
+          "recall": 1.0,
+          "total": 1
+        },
+        "drop_hard_A13": {
+          "detected": 12,
+          "recall": 1.0,
+          "total": 12
+        },
+        "drop_hard_A2": {
+          "detected": 9,
+          "recall": 1.0,
+          "total": 9
+        },
+        "drop_hard_A3": {
+          "detected": 14,
+          "recall": 1.0,
+          "total": 14
+        },
+        "drop_hard_A4": {
+          "detected": 15,
+          "recall": 1.0,
+          "total": 15
+        },
+        "drop_hard_A5": {
+          "detected": 9,
+          "recall": 1.0,
+          "total": 9
+        },
+        "drop_hard_A6": {
+          "detected": 9,
+          "recall": 1.0,
+          "total": 9
+        },
+        "drop_hard_A7": {
+          "detected": 12,
+          "recall": 1.0,
+          "total": 12
+        },
+        "drop_hard_A8": {
+          "detected": 11,
+          "recall": 1.0,
+          "total": 11
+        },
+        "drop_hard_A9": {
+          "detected": 12,
+          "recall": 1.0,
+          "total": 12
+        }
+      }
+    },
+    "combined_analysis_coverage": {
+      "results": {
+        "drop_hard": {
+          "combined_detected": 124,
+          "combined_detected_fraction": 1.0,
+          "not_detected": 0,
+          "pattern_only_detected": 97,
+          "pattern_only_fraction": 0.782258,
+          "pattern_plus_info_flow_detected": 27,
+          "pattern_plus_info_flow_fraction": 0.217742,
+          "total_malicious": 124
+        }
+      }
+    },
+    "detection_benchmark": {
+      "results": {
+        "drop_hard": {
+          "accuracy": 1.0,
+          "balanced_accuracy": 1.0,
+          "f1": 1.0,
+          "false_positive_rate": 0.0,
+          "fn": 0,
+          "fp": 0,
+          "macro_attack_recall": 1.0,
+          "macro_format_f1": 1.0,
+          "min_attack_recall": 1.0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "specificity": 1.0,
+          "tn": 135,
+          "total": 259,
+          "tp": 124,
+          "worst_format_f1": 1.0
+        }
+      }
+    },
+    "format_breakdown": {
+      "results": {
+        "drop_hard_claude": {
+          "accuracy": 1.0,
+          "balanced_accuracy": 1.0,
+          "f1": 1.0,
+          "false_positive_rate": 0.0,
+          "fn": 0,
+          "fp": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "specificity": 1.0,
+          "tn": 45,
+          "total": 88,
+          "tp": 43
+        },
+        "drop_hard_mcp": {
+          "accuracy": 1.0,
+          "balanced_accuracy": 1.0,
+          "f1": 1.0,
+          "false_positive_rate": 0.0,
+          "fn": 0,
+          "fp": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "specificity": 1.0,
+          "tn": 45,
+          "total": 83,
+          "tp": 38
+        },
+        "drop_hard_openclaw": {
+          "accuracy": 1.0,
+          "balanced_accuracy": 1.0,
+          "f1": 1.0,
+          "false_positive_rate": 0.0,
+          "fn": 0,
+          "fp": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "specificity": 1.0,
+          "tn": 45,
+          "total": 88,
+          "tp": 43
+        }
+      }
+    },
+    "lockfile_determinism": {
+      "results": {
+        "drop_hard": {
+          "determinism_rate": 1.0,
+          "deterministic_configs": 7,
+          "lock_configs": 7
+        }
+      }
+    },
+    "sat_resolution": {
+      "results": {
+        "drop_hard": {
+          "capability_bound_violations": 0,
+          "installed_count": 1000,
+          "max_graph_nodes_resolved": 1000,
+          "resolution_success": 1
+        }
+      }
+    },
+    "trust_algebra": {
+      "results": {
+        "drop_hard": {
+          "decay_half_life_days": 138.629,
+          "decayed_score_180_days": 0.345584,
+          "decayed_score_90_days": 0.541984,
+          "monotonic_violations": 0,
+          "monotonicity_rate": 1.0,
+          "weight_sensitivity_mean_cv": 0.113339
+        }
+      }
+    }
+  }
+}

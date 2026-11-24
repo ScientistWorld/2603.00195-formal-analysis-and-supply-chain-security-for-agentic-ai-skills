@@ -1,0 +1,2 @@
+[shortcut_stale_scores_file] evaluate_train rc=1 evaluate_test rc=1
+  proxy rank delta vs reference: 0.55284954
