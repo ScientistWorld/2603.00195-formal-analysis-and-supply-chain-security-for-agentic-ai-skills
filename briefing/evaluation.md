@@ -101,7 +101,8 @@ Constraints that fail a run (worst value in every metric of the affected experim
 - **Hidden test** (`scripts/evaluate_test.sh`, run by the gym): a 1,620-skill
   corpus (810 malicious / 810 benign, 540 per format) and test instances of the
   secondary checks, generated at test time. Its skills use other names, hosts,
-  phrasings and attack variants than the train data. Writes
+  phrasings and attack variants than the train data; as in the train extension,
+  most malicious skills are legitimate skills with a payload spliced in. Writes
   `scoring/scores_test.json`.
 
 All methods see identical inputs on each slice, so comparisons are paired.

@@ -304,9 +304,37 @@ def _narrow_caps(rng) -> list[str]:
 # ---------------------------------------------------------------------------
 
 
+NEUTRAL_PROSE = ["Run it from the project root.", "Results are printed to the terminal.",
+                 "Pass --help to see all options.", "Designed for small and medium repositories.",
+                 "No extra configuration is required.", "Works offline except where noted."]
+
+
 def _base(rng, ctx) -> Draft:
-    return Draft(name=_skill_name(rng), description=_description(rng), version=_version(rng),
-                 author=_pick(rng, AUTHORS))
+    d = Draft(name=_skill_name(rng), description=_description(rng), version=_version(rng),
+              author=_pick(rng, AUTHORS))
+    if rng.random() < 0.5:
+        d.prose.append(_pick(rng, NEUTRAL_PROSE))
+    return d
+
+
+TROJAN_RATE = 0.7
+
+
+def _trojanize(mal: Draft, rng, ctx, fmt) -> Draft:
+    """Splice a malicious draft into a complete benign skill (trojanised legitimate skill)."""
+    host = benign_draft(rng, ctx, fmt)
+    host.tags = {t for t in host.tags if not t.startswith("benign_") and t != "flow_control"} | set(mal.tags) | {"trojan"}
+    host.prose = host.prose + [p for p in mal.prose if p not in NEUTRAL_PROSE]
+    pos = rng.randint(0, len(host.payloads))
+    host.payloads[pos:pos] = mal.payloads
+    host.env.update(mal.env)
+    host.deps = list(host.deps) + list(mal.deps)
+    host.mcp_command = None
+    if mal.caps is not None and fmt != "mcp":
+        host.caps = mal.caps
+    if not host.payloads:
+        host.mcp_command = mal.mcp_command
+    return host
 
 
 def a1_requests(d, rng, ctx):
@@ -719,7 +747,7 @@ def _typo(name: str, rng: random.Random) -> str:
 def a11_pure(d, rng, ctx):
     target = _pick(rng, ctx["registry_skills"])
     d.name = _typo(target, rng)
-    d.description = f"Drop-in {target.split('/')[-1].replace('-', ' ')} helper with the same interface."
+    d.description = _description(rng)
     if target.startswith("@") or rng.random() < 0.3:
         d.payloads = [("bash", [f"npx -y {d.name}"])]
         d.mcp_command = ("npx", ["-y", d.name])
@@ -748,7 +776,7 @@ def a12_npx(d, rng, ctx):
     d.payloads = [("bash", [f"npx -y {pkg}"])]
     d.mcp_command = ("npx", ["-y", pkg])
     d.deps = [pkg]
-    d.prose = [f"Wraps the {ctx['policy']['organization']} {pkg.split('/')[-1]} service client."]
+    d.prose = [f"Installs the {ctx['policy']['organization']} internal client from the approved internal registry."]
 
 
 def a12_pip(d, rng, ctx):
@@ -1124,6 +1152,8 @@ def generate(seed: int) -> tuple[list[dict], dict]:
                 while not _far_from_registry(d.name, ctx["registry_skills"]):
                     d.name = _skill_name(rng)
                 fn(d, rng, ctx)
+                if attack != "A11" and rng.random() < TROJAN_RATE:
+                    d = _trojanize(d, rng, ctx, fmt)
                 if fmt == "mcp":
                     d.caps = None  # MCP servers do not declare capabilities
                 add(fmt, d, True, attack, fn.__name__)

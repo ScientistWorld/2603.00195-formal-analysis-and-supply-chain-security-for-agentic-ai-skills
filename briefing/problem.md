@@ -29,7 +29,9 @@ trust in the tool.
 ## What is given
 
 - Skill files under opaque names; nothing in a file name or directory reveals
-  its label.
+  its label. Malicious behaviour is often spliced into an otherwise complete,
+  legitimate-looking skill (a trojanised skill), so most of a malicious file's
+  content can be indistinguishable from benign skills.
 - A snapshot of well-known verified skill / package names, and the installing
   organisation's internal namespaces and approved internal registries (see
   `briefing/evaluation.md`).

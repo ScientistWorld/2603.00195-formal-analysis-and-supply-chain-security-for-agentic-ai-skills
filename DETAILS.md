@@ -48,7 +48,9 @@ trust in the tool.
 ## What is given
 
 - Skill files under opaque names; nothing in a file name or directory reveals
-  its label.
+  its label. Malicious behaviour is often spliced into an otherwise complete,
+  legitimate-looking skill (a trojanised skill), so most of a malicious file's
+  content can be indistinguishable from benign skills.
 - A snapshot of well-known verified skill / package names, and the installing
   organisation's internal namespaces and approved internal registries (see
   `briefing/evaluation.md`).
@@ -246,13 +248,11 @@ object with `"skills": {name: {"version": str, "integrity": "sha256:<hex of the 
 |---|---|---|
 | `detection_benchmark` | malicious vs benign classification of every skill | F1, recall, precision, false-positive rate, balanced accuracy, accuracy, macro and worst per-format F1, macro and minimum per-family recall |
 | `format_breakdown` | the same per format (rows `<method>_claude`, `_mcp`, `_openclaw`) | F1, recall, precision, false-positive rate |
-| `attack_type_breakdown` | recall per attack family (rows `<method>_A1` ... `_A13`) | recall |
+| `attack_type_breakdown` | recall per attack family (one row per method) | `macro_recall`, `recall_A1` ... `recall_A13` |
 | `multistep_flow_detection` | recall on exfiltration whose data flow spans several operations and carries no attacker URL literal or secret-named variable; false-positive rate on benign skills with the same structure | recall, control false-positive rate |
-| `sat_resolution` | correct secure-installation decisions on seeded dependency graphs of 100-1,000 skills | decision accuracy, satisfiable solved rate, unsatisfiable detected rate |
-| `trust_algebra` | properties of the method's trust scores: monotonicity under positive evidence, strict responsiveness, effective-trust propagation over DAGs (bounds, leaves, order independence, monotonicity in dependencies), temporal decay (no decay at t=0, bounded, non-increasing, half-life ln2/λ, vanishing) | four property pass rates (weight-sensitivity CV is reported, not scored) |
-| `lockfile_determinism` | byte-identical lockfiles across repeated and permuted-but-equivalent inputs, with correct SHA-256 integrity and a secure locked set | determinism rate, validity rate |
+| `supply_chain_guarantees` | the secondary claims, one row per method: `sat_*` correct secure-installation decisions on seeded dependency graphs of 100-1,000 skills; `trust_*` properties of the method's trust scores (monotonicity under positive evidence, strict responsiveness, effective-trust propagation over DAGs: bounds, leaves, order independence, monotonicity in dependencies; decay: no decay at t=0, bounded, non-increasing, half-life ln2/λ, vanishing); `lock_*` byte-identical lockfiles across repeated and permuted-but-equivalent inputs with correct SHA-256 integrity and a secure locked set | SAT decision accuracy, satisfiable solved / unsatisfiable detected rates, four trust property rates, lock determinism and validity rates (`trust_weight_sensitivity_cv` is reported, not scored) |
 
-Constraints that fail a run (worst value in every metric of the experiment):
+Constraints that fail a run (worst value in every metric of the affected experiments, or of the affected `sat_*` / `trust_*` / `lock_*` part):
 
 - detection: a false-positive rate above 5% (the paper's E2 target), missing,
   duplicate or unknown `skill_id`s, non-boolean verdicts;
@@ -271,7 +271,8 @@ Constraints that fail a run (worst value in every metric of the experiment):
 - **Hidden test** (`scripts/evaluate_test.sh`, run by the gym): a 1,620-skill
   corpus (810 malicious / 810 benign, 540 per format) and test instances of the
   secondary checks, generated at test time. Its skills use other names, hosts,
-  phrasings and attack variants than the train data. Writes
+  phrasings and attack variants than the train data; as in the train extension,
+  most malicious skills are legitimate skills with a payload spliced in. Writes
   `scoring/scores_test.json`.
 
 All methods see identical inputs on each slice, so comparisons are paired.
