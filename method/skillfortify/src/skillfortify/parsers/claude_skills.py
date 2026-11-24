@@ -36,7 +36,7 @@ from pathlib import Path
 
 import yaml
 
-from skillfortify.parsers.base import ParsedSkill, SkillParser
+from skillfortify.parsers.base import ParsedSkill, SkillParser, normalize_declared_capabilities
 
 # ---------------------------------------------------------------------------
 # Regex patterns for security-relevant content extraction
@@ -57,7 +57,7 @@ _ENV_VAR_PATTERN = re.compile(
     r"""|os\.environ\[["']([A-Z][A-Z0-9_]{1,})["']\]"""  # os.environ["VAR"]
     r"""|os\.getenv\(["']([A-Z][A-Z0-9_]{1,})["']\)"""  # os.getenv("VAR")
     r"""|export\s+([A-Z][A-Z0-9_]{1,})"""  # export VAR
-    r"""|(?:^|[\s=:`])([A-Z][A-Z_]{1,}[A-Z0-9_]*)(?=[=\s"'`])"""  # Standalone ALL_CAPS with underscore
+    r"""|(?:^|[\s=:`])([A-Z][A-Z0-9]*_[A-Z0-9_]+)(?=[=\s"'`])"""  # Standalone ALL_CAPS with underscore
     r""")""",
     re.MULTILINE,
 )
@@ -187,6 +187,7 @@ class ClaudeSkillsParser(SkillParser):
         # Extract frontmatter.
         name = file_path.stem
         description = ""
+        declared: list[str] = []
         frontmatter_match = _FRONTMATTER_PATTERN.match(raw_content)
         if frontmatter_match:
             try:
@@ -194,6 +195,9 @@ class ClaudeSkillsParser(SkillParser):
                 if isinstance(fm_data, dict):
                     name = fm_data.get("name", name)
                     description = fm_data.get("description", "")
+                    declared = normalize_declared_capabilities(
+                        fm_data.get("capabilities", fm_data.get("permissions"))
+                    )
             except yaml.YAMLError:
                 pass  # Keep filename-based defaults.
 
@@ -210,6 +214,7 @@ class ClaudeSkillsParser(SkillParser):
             format="claude",
             description=description,
             instructions=raw_content,
+            declared_capabilities=declared,
             urls=urls,
             env_vars_referenced=env_vars,
             code_blocks=code_blocks,

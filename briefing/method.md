@@ -56,3 +56,31 @@ Important scope limits:
 - The implemented guarantee applies to deterministic skill artifacts such as manifests, commands, code snippets, configuration, dependency metadata, and static information flows.
 - The paper treats full runtime sandbox enforcement as a design theorem or future enforcement layer, while the implemented version emphasizes static verification.
 - Local static analysis alone is weak for relational attacks that require external registry context, especially dependency confusion and some typosquatting cases.
+
+## Implementation in this gym
+
+The reproduction vendors the upstream SkillFortify code (`method/skillfortify/`)
+and exposes it through `method/skillfortify_cli.py`, registered as
+`scripts/methods/skillfortify.sh` (commands `scan`, `resolve`, `trust`, `lock`).
+Three parts of the upstream code departed from the paper and were restored in
+iteration 11:
+
+- **Phase 3 (capability-violation check).** The parsers never extracted declared
+  capabilities, so the check never ran. Claude frontmatter `capabilities` and
+  OpenClaw `permissions` / `capabilities` are now parsed (canonical
+  `resource:LEVEL` strings and the aliases used in the paper's examples). The
+  standalone env-var pattern now requires an underscore, as its own comment says,
+  so prose acronyms are not inferred as environment access.
+- **Information flow.** Upstream only had a "base64 + external URL" heuristic.
+  The analyzer now also tracks sensitive sources (environment dumps, secret-named
+  variables, credential files, keychain) through intermediate variables into
+  network / DNS / socket sinks in Python, JavaScript and shell code
+  (`core/analyzer/info_flow.py`), as described in Sections 8.1 and 9.4.
+- **Effective trust (Definition 7.6).** Upstream propagated trust recursively
+  through direct dependencies, which the paper rejects; `effective_scores_dag`
+  computes `T(s) * min over the deduplicated transitive closure`.
+
+The lockfile writer takes a pinned `generated_at` so identical inputs give
+byte-identical files (Definition 6.6). The resolver is the upstream SAT encoding
+(C1-C5) solved with Glucose3. The analysis does not use the registry snapshot
+or the organisation policy (the paper's v1 is local).

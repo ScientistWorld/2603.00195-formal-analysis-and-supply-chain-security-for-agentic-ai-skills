@@ -65,7 +65,10 @@ class Lockfile:
     LOCKFILE_VERSION: str = "1.0"
     INTEGRITY_ALGORITHM: str = "sha256"
 
-    def __init__(self, sign_output: bool = False) -> None:
+    def __init__(self, sign_output: bool = False, generated_at: str | None = None) -> None:
+        # ``generated_at`` pins the generation timestamp so that identical
+        # inputs serialise to byte-identical lockfiles (paper Def. 6.6 / E6).
+        self._generated_at = generated_at
         self._skills: dict[str, LockedSkill] = {}
         self._metadata = LockfileMetadata()
         self._sign_output = sign_output
@@ -185,7 +188,7 @@ class Lockfile:
             "lockfile_version": self.LOCKFILE_VERSION,
             "generated_by": "skillfortify",
             "provenance": "sf-e94b3c8b10240fab",
-            "generated_at": datetime.now(timezone.utc).isoformat(),
+            "generated_at": self._generated_at or datetime.now(timezone.utc).isoformat(),
             "integrity_algorithm": self.INTEGRITY_ALGORITHM,
             "skills": skills_dict,
             "metadata": metadata_dict,

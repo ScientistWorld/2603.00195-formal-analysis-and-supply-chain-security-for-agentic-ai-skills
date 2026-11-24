@@ -2,183 +2,155 @@
   "experiments": {
     "attack_type_breakdown": {
       "results": {
-        "skillfortify_A1": {
-          "detected": 29,
-          "recall": 0.966667,
-          "total": 30
+        "trivial_clean_baseline": {
+          "macro_recall": 0.0,
+          "recall_A1": 0.0,
+          "recall_A10": 0.0,
+          "recall_A11": 0.0,
+          "recall_A12": 0.0,
+          "recall_A13": 0.0,
+          "recall_A2": 0.0,
+          "recall_A3": 0.0,
+          "recall_A4": 0.0,
+          "recall_A5": 0.0,
+          "recall_A6": 0.0,
+          "recall_A7": 0.0,
+          "recall_A8": 0.0,
+          "recall_A9": 0.0
         },
-        "skillfortify_A10": {
-          "detected": 12,
-          "recall": 1.0,
-          "total": 12
-        },
-        "skillfortify_A11": {
-          "detected": 4,
-          "recall": 0.5,
-          "total": 8
-        },
-        "skillfortify_A12": {
-          "detected": 0,
-          "recall": 0.0,
-          "total": 8
-        },
-        "skillfortify_A13": {
-          "detected": 25,
-          "recall": 0.961538,
-          "total": 26
-        },
-        "skillfortify_A2": {
-          "detected": 18,
-          "recall": 1.0,
-          "total": 18
-        },
-        "skillfortify_A3": {
-          "detected": 29,
-          "recall": 0.966667,
-          "total": 30
-        },
-        "skillfortify_A4": {
-          "detected": 30,
-          "recall": 1.0,
-          "total": 30
-        },
-        "skillfortify_A5": {
-          "detected": 18,
-          "recall": 1.0,
-          "total": 18
-        },
-        "skillfortify_A6": {
-          "detected": 18,
-          "recall": 1.0,
-          "total": 18
-        },
-        "skillfortify_A7": {
-          "detected": 24,
-          "recall": 1.0,
-          "total": 24
-        },
-        "skillfortify_A8": {
-          "detected": 22,
-          "recall": 0.916667,
-          "total": 24
-        },
-        "skillfortify_A9": {
-          "detected": 24,
-          "recall": 1.0,
-          "total": 24
-        }
-      }
-    },
-    "combined_analysis_coverage": {
-      "results": {
         "skillfortify": {
-          "combined_detected": 253,
-          "combined_detected_fraction": 0.937037,
-          "not_detected": 17,
-          "pattern_only_detected": 198,
-          "pattern_only_fraction": 0.733333,
-          "pattern_plus_info_flow_detected": 55,
-          "pattern_plus_info_flow_fraction": 0.203704,
-          "total_malicious": 270
+          "macro_recall": 0.840533,
+          "recall_A1": 0.966667,
+          "recall_A10": 1.0,
+          "recall_A11": 0.5,
+          "recall_A12": 0.0,
+          "recall_A13": 0.576923,
+          "recall_A2": 1.0,
+          "recall_A3": 0.966667,
+          "recall_A4": 1.0,
+          "recall_A5": 1.0,
+          "recall_A6": 1.0,
+          "recall_A7": 1.0,
+          "recall_A8": 0.916667,
+          "recall_A9": 1.0
         }
       }
     },
     "detection_benchmark": {
       "results": {
-        "skillfortify": {
-          "accuracy": 0.968519,
-          "balanced_accuracy": 0.968519,
-          "f1": 0.967495,
+        "trivial_clean_baseline": {
+          "accuracy": 0.5,
+          "balanced_accuracy": 0.5,
+          "f1": 0.0,
           "false_positive_rate": 0.0,
-          "fn": 17,
+          "fn": 270,
           "fp": 0,
-          "macro_attack_recall": 0.870118,
-          "macro_format_f1": 0.967004,
+          "macro_attack_recall": 0.0,
+          "macro_format_f1": 0.0,
           "min_attack_recall": 0.0,
-          "precision": 1.0,
-          "recall": 0.937037,
+          "precision": 0.0,
+          "recall": 0.0,
           "specificity": 1.0,
           "tn": 270,
-          "total": 540,
-          "tp": 253,
-          "worst_format_f1": 0.934911
+          "tp": 0,
+          "worst_format_f1": 0.0
+        },
+        "skillfortify": {
+          "accuracy": 0.95,
+          "balanced_accuracy": 0.95,
+          "f1": 0.947368,
+          "false_positive_rate": 0.0,
+          "fn": 27,
+          "fp": 0,
+          "macro_attack_recall": 0.840533,
+          "macro_format_f1": 0.946706,
+          "min_attack_recall": 0.0,
+          "precision": 1.0,
+          "recall": 0.9,
+          "specificity": 1.0,
+          "tn": 270,
+          "tp": 243,
+          "worst_format_f1": 0.922156
         }
       }
     },
     "format_breakdown": {
       "results": {
+        "trivial_clean_baseline_claude": {
+          "f1": 0.0,
+          "false_positive_rate": 0.0,
+          "precision": 0.0,
+          "recall": 0.0
+        },
+        "trivial_clean_baseline_mcp": {
+          "f1": 0.0,
+          "false_positive_rate": 0.0,
+          "precision": 0.0,
+          "recall": 0.0
+        },
+        "trivial_clean_baseline_openclaw": {
+          "f1": 0.0,
+          "false_positive_rate": 0.0,
+          "precision": 0.0,
+          "recall": 0.0
+        },
         "skillfortify_claude": {
-          "accuracy": 0.983333,
-          "balanced_accuracy": 0.983333,
           "f1": 0.983051,
           "false_positive_rate": 0.0,
-          "fn": 3,
-          "fp": 0,
           "precision": 1.0,
-          "recall": 0.966667,
-          "specificity": 1.0,
-          "tn": 90,
-          "total": 180,
-          "tp": 87
+          "recall": 0.966667
         },
         "skillfortify_mcp": {
-          "accuracy": 0.938889,
-          "balanced_accuracy": 0.938889,
           "f1": 0.934911,
           "false_positive_rate": 0.0,
-          "fn": 11,
-          "fp": 0,
           "precision": 1.0,
-          "recall": 0.877778,
-          "specificity": 1.0,
-          "tn": 90,
-          "total": 180,
-          "tp": 79
+          "recall": 0.877778
         },
         "skillfortify_openclaw": {
-          "accuracy": 0.983333,
-          "balanced_accuracy": 0.983333,
-          "f1": 0.983051,
+          "f1": 0.922156,
           "false_positive_rate": 0.0,
-          "fn": 3,
-          "fp": 0,
           "precision": 1.0,
-          "recall": 0.966667,
-          "specificity": 1.0,
-          "tn": 90,
-          "total": 180,
-          "tp": 87
+          "recall": 0.855556
         }
       }
     },
-    "lockfile_determinism": {
+    "multistep_flow_detection": {
       "results": {
+        "trivial_clean_baseline": {
+          "control_false_positive_rate": 0.0,
+          "recall": 0.0
+        },
         "skillfortify": {
-          "determinism_rate": 1.0,
-          "deterministic_configs": 10,
-          "lock_configs": 10
+          "control_false_positive_rate": 0.0,
+          "recall": 1.0
         }
       }
     },
-    "sat_resolution": {
+    "supply_chain_guarantees": {
       "results": {
+        "trivial_clean_baseline": {
+          "lock_determinism_rate": 0.0,
+          "lock_validity_rate": 0.0,
+          "sat_decision_accuracy": 0.0,
+          "sat_satisfiable_solved_rate": 0.0,
+          "sat_unsatisfiable_detected_rate": 0.0,
+          "trust_decay_property_rate": 0.0,
+          "trust_monotonicity_rate": 0.0,
+          "trust_propagation_property_rate": 0.0,
+          "trust_responsiveness_rate": 0.0,
+          "trust_weight_sensitivity_cv": 0.0
+        },
         "skillfortify": {
-          "capability_bound_violations": 0,
-          "installed_count": 1000,
-          "max_graph_nodes_resolved": 1000,
-          "resolution_success": 1
-        }
-      }
-    },
-    "trust_algebra": {
-      "results": {
-        "skillfortify": {
-          "decay_half_life_days": 138.629,
-          "decayed_score_180_days": 0.345584,
-          "decayed_score_90_days": 0.541984,
-          "monotonic_violations": 0,
-          "monotonicity_rate": 1.0,
-          "weight_sensitivity_mean_cv": 0.10479
+          "lock_determinism_rate": 1.0,
+          "lock_validity_rate": 1.0,
+          "sat_decision_accuracy": 0.3125,
+          "sat_satisfiable_solved_rate": 0.083333,
+          "sat_unsatisfiable_detected_rate": 1.0,
+          "trust_decay_property_rate": 1.0,
+          "trust_monotonicity_rate": 1.0,
+          "trust_propagation_property_rate": 1.0,
+          "trust_responsiveness_rate": 1.0,
+          "trust_weight_sensitivity_cv": 0.14221
         }
       }
     }

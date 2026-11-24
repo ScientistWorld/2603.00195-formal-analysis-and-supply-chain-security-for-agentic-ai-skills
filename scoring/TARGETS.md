@@ -1,17 +1,20 @@
 # Scoring Targets
 
-Primary target: improve malicious-skill detection on SkillFortifyBench while preserving the benign-skill false-positive constraint.
+Primary target: detect more malicious agent skills, across every format and
+attack family, while keeping benign skills unflagged.
 
-Experiments:
+| experiment | weight | primary metric | reference (hidden test) | paper (its 540-skill benchmark) |
+|---|---|---|---|---|
+| `detection_benchmark` | 0.40 | f1 (constraint: false_positive_rate <= 0.05) | see `scoring/scores_test.json` | F1 0.9695, precision 1.0, recall 0.9407, FPR 0.0 |
+| `format_breakdown` | 0.10 | f1 per format | see scores | Claude 1.0, MCP 0.9024, OpenClaw 1.0 |
+| `attack_type_breakdown` | 0.15 | macro_recall (+ recall_A1 ... recall_A13) | see scores | Table 6 (A11 0.5, A12 0.0, others 0.89-1.0) |
+| `multistep_flow_detection` | 0.07 | recall (and control false-positive rate) | see scores | A7 24/24, +3.0 pp from combined analysis |
+| `supply_chain_guarantees` | 0.28 | (reported) trust_weight_sensitivity_cv; scored: sat_* , trust_* , lock_* rates | 1.0 on every scored rate | 1,000-skill resolution, 100% trust monotonicity (CV 0.18), 100% lockfile determinism |
 
-- `detection_benchmark`: maximize F1, precision, recall, and accuracy on all 540 benchmark skills. Keep `false_positive_rate` low; this is the main constraint metric.
-- `format_breakdown`: maintain strong performance across Claude Code, MCP, and OpenClaw subsets rather than overfitting one format.
-- `attack_type_breakdown`: improve recall for individual attack types. For registry-context attacks such as typosquatting and dependency confusion, future comparable runs may use a fixed external registry/name corpus, but they must not alter the benchmark labels.
-- `combined_analysis_coverage`: improve malicious-skill coverage supported by multiple independently reported evidence categories while keeping the one-row-per-skill output contract fixed.
-- `sat_resolution`: resolve the fixed 1,000-node dependency graph while preserving capability-bound constraints.
-- `trust_algebra`: preserve monotonic positive-evidence behavior, stable weighting, and plausible time decay.
-- `lockfile_determinism`: produce identical lock artifacts for equivalent inputs regardless of insertion order.
-
-The minimum useful submission should write `scoring/scores.json` with at least `detection_benchmark.results.<method_name>` from actual predictions.
-
-The paper reports wall-clock timing in its evaluation, but this gym does not score timing because hardware varies across submissions. Use scale, success, violation, and coverage metrics for comparable results.
+Headroom is in the detection experiments: the paper's local analysis misses
+look-alike names and internal packages from public registries (A11, A12), and
+on the hidden test also misses evasive variants of several families (DNS
+exfiltration of host data, download-then-execute, reverse shells and miners
+without a pattern-catalog signature, prompt injection without a URL, encodings
+other than `base64 -d`). The secondary experiment (`supply_chain_guarantees`) is a constraint: the
+reference satisfies them fully, and a better detector must not break them.

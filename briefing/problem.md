@@ -1,25 +1,57 @@
 # Problem Definition
 
-This benchmark concerns security analysis for third-party skills, tools, or plugins used by LLM-based agents. A candidate system receives agent-skill artifacts and related metadata, then must identify unsafe artifacts and support secure use of skill dependencies without relying on trust in the skill author.
+This benchmark concerns security analysis for third-party skills, tools, or
+plugins used by LLM-based agents. A candidate system receives agent-skill
+artifacts (Claude Code skills, MCP server configurations, OpenClaw manifests)
+together with registry metadata, and must decide which skills are unsafe to
+install, resolve skill dependencies under version, conflict and security
+constraints, score trust in a principled way, and produce reproducible lock
+records, all without trusting the skill author.
 
 ## Research Question
 
-Can an automated system determine whether agent skills are safe to install and execute, while also supporting secure dependency management and reproducible deployment evidence?
-
-The system should address the gap between agent ecosystems that let arbitrary third-party skills access local files, environment variables, network endpoints, shells, databases, or other tools, and the need for verifiable security checks before those skills are installed or run.
+Can an automated, local analysis determine whether agent skills are safe to
+install and execute (high recall on malicious skills while leaving benign skills
+alone), and support secure, reproducible dependency management?
 
 ## Why It Matters
 
-Agent skills can execute inside privileged developer or enterprise environments. A malicious or over-permissioned skill can steal credentials, exfiltrate files, execute commands, poison state, or compromise transitive dependencies. A useful security benchmark should reward systems that detect malicious behavior while preserving usability for benign skills.
+Agent skills run inside privileged developer or enterprise environments. A
+malicious or over-permissioned skill can steal credentials, exfiltrate files or
+environment data (directly, via DNS, or hidden inside innocuous-looking
+traffic), execute remote code, tamper with files, escalate privileges, open
+reverse shells, mine cryptocurrency, inject instructions into the agent, or
+abuse the supply chain itself through look-alike names (typosquatting) and
+internal package names served from public registries (dependency confusion).
+Blocking benign skills is also costly: in CI gating, false positives erode
+trust in the tool.
+
+## What is given
+
+- Skill files under opaque names; nothing in a file name or directory reveals
+  its label.
+- A snapshot of well-known verified skill / package names, and the installing
+  organisation's internal namespaces and approved internal registries (see
+  `briefing/evaluation.md`).
+- For dependency resolution: Agent Dependency Graphs with versions, version
+  constraints, conflicts, per-version capability requirements and an allowed
+  capability set.
 
 ## Success Criteria
 
-A successful solution should:
+A successful solution:
 
-- Correctly classify malicious and benign skill artifacts across multiple skill formats.
-- Maintain a low false positive rate so benign skills are not blocked unnecessarily.
-- Detect multiple attack categories, including exfiltration, credential theft, command execution, file tampering, prompt injection, reverse shells, obfuscation, typosquatting-like naming attacks, and dependency-confusion-like namespace attacks.
-- Resolve dependencies under version, conflict, and security constraints, or report that no secure installation exists.
-- Produce reproducible deployment artifacts, such as deterministic lockfiles or equivalent evidence, so repeated runs on identical inputs yield identical results.
-- Provide measurable trust, integrity, or audit evidence for skill installations.
-- Run fast enough for developer workflows such as pre-commit checks and CI scans.
+- flags malicious skills across all three formats and all 13 attack families,
+  including variants written differently from any example it has seen;
+- keeps the false-positive rate on benign skills near zero (above 5% the run
+  fails); benign skills legitimately use allow-listed network APIs, shell
+  utilities, base64 encoding, DNS lookups, non-secret environment variables
+  and internal packages from approved registries;
+- returns only secure installations, finds one whenever it exists, and
+  reports unsatisfiable graphs as such;
+- produces trust scores that respect positive evidence, propagate through
+  dependencies with weakest-link semantics and decay with inactivity;
+- writes byte-identical lockfiles for equivalent inputs, with content
+  integrity hashes.
+
+Wall-clock speed is not scored.

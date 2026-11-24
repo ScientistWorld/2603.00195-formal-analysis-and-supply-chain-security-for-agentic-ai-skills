@@ -43,7 +43,7 @@ from pathlib import Path
 
 import yaml
 
-from skillfortify.parsers.base import ParsedSkill, SkillParser
+from skillfortify.parsers.base import ParsedSkill, SkillParser, normalize_declared_capabilities
 
 # Reuse URL and env-var extraction patterns.
 _URL_PATTERN = re.compile(r"https?://[^\s\"'`)\]>]+")
@@ -51,7 +51,7 @@ _URL_PATTERN = re.compile(r"https?://[^\s\"'`)\]>]+")
 _ENV_VAR_PATTERN = re.compile(
     r"""(?:"""
     r"""\$\{?([A-Z][A-Z0-9_]{1,})\}?"""
-    r"""|(?:^|[\s=:])([A-Z][A-Z_]{1,}[A-Z0-9_]*)(?=[=\s"'`])"""
+    r"""|(?:^|[\s=:])([A-Z][A-Z0-9]*_[A-Z0-9_]+)(?=[=\s"'`])"""
     r""")""",
     re.MULTILINE,
 )
@@ -156,6 +156,11 @@ class OpenClawParser(SkillParser):
         version = str(data.get("version", "unknown"))
         description = data.get("description", "")
         instructions = data.get("instructions", "")
+        if not isinstance(instructions, str):
+            instructions = str(instructions or "")
+        declared = normalize_declared_capabilities(
+            data.get("permissions", data.get("capabilities"))
+        )
 
         # Extract commands from the commands list.
         commands_list = data.get("commands", [])
@@ -192,6 +197,7 @@ class OpenClawParser(SkillParser):
             format="openclaw",
             description=description,
             instructions=instructions,
+            declared_capabilities=declared,
             shell_commands=shell_commands,
             dependencies=dependencies,
             urls=urls,

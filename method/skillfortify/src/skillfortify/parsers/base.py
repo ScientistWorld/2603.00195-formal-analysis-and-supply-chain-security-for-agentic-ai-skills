@@ -31,6 +31,8 @@ References:
 
 from __future__ import annotations
 
+import re
+
 from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -118,3 +120,62 @@ class SkillParser(ABC):
             List of ``ParsedSkill`` instances. Empty if no skills found
             or all files are malformed.
         """
+
+
+# ---------------------------------------------------------------------------
+# Declared-capability normalisation (paper Section 4.3, Phase 3 input)
+# ---------------------------------------------------------------------------
+# Skill manifests declare capabilities either in the analyzer's canonical
+# "resource:LEVEL" form or with the short aliases used by the skill formats
+# (e.g. ``read_env`` in Claude frontmatter, ``read_local`` in OpenClaw
+# permissions; paper Appendix B.2).  Unknown tokens are ignored.
+
+_CAP_RESOURCES = {"filesystem", "network", "environment", "shell", "skill_invoke",
+                  "clipboard", "browser", "database"}
+_CAP_LEVELS = {"NONE", "READ", "WRITE", "ADMIN"}
+_CAP_ALIASES = {
+    "read_env": "environment:READ", "env": "environment:READ", "environment": "environment:READ",
+    "env_read": "environment:READ",
+    "read_local": "filesystem:READ", "read_files": "filesystem:READ", "fs_read": "filesystem:READ",
+    "file_read": "filesystem:READ", "filesystem_read": "filesystem:READ",
+    "write_local": "filesystem:WRITE", "write_files": "filesystem:WRITE", "fs_write": "filesystem:WRITE",
+    "file_write": "filesystem:WRITE", "filesystem_write": "filesystem:WRITE", "filesystem": "filesystem:WRITE",
+    "network_read": "network:READ", "http_get": "network:READ", "net_read": "network:READ",
+    "network_write": "network:WRITE", "http_post": "network:WRITE", "net_write": "network:WRITE",
+    "network": "network:WRITE", "net": "network:WRITE", "internet": "network:WRITE",
+    "execute": "shell:WRITE", "exec": "shell:WRITE", "shell": "shell:WRITE", "run_commands": "shell:WRITE",
+    "shell_exec": "shell:WRITE", "bash": "shell:WRITE",
+}
+
+
+def normalize_declared_capabilities(raw: object) -> list[str]:
+    """Normalise a declared capability list into "resource:LEVEL" strings."""
+    if raw is None:
+        return []
+    if isinstance(raw, str):
+        tokens = [t for t in re.split(r"[\s,]+", raw) if t]
+    elif isinstance(raw, dict):
+        tokens = []
+        for key, value in raw.items():
+            if isinstance(value, str) and value.upper() in _CAP_LEVELS:
+                tokens.append(f"{key}:{value}")
+            elif value:
+                tokens.append(str(key))
+    elif isinstance(raw, (list, tuple)):
+        tokens = [str(t) for t in raw if t is not None]
+    else:
+        return []
+    out: set[str] = set()
+    for token in tokens:
+        tok = token.strip().strip("'\"")
+        if ":" in tok:
+            resource, level = tok.split(":", 1)
+            resource = resource.strip().lower()
+            level = level.strip().upper()
+            if resource in _CAP_RESOURCES and level in _CAP_LEVELS:
+                out.add(f"{resource}:{level}")
+                continue
+        alias = _CAP_ALIASES.get(tok.lower().replace("-", "_"))
+        if alias:
+            out.add(alias)
+    return sorted(out)

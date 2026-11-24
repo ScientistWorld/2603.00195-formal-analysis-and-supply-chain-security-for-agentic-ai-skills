@@ -1,9 +1,20 @@
 #!/usr/bin/env python3
-"""Visible train-slice evaluator for SkillFortifyBench artifacts.
+"""Train-slice evaluator for the SkillFortify gym (visible to methods).
 
-This evaluator is method-agnostic: it reads complete prediction/artifact files
-that a candidate method already wrote under outputs/<run>/ and never imports
-method/.
+Scores every registered method (``scripts/methods/<name>.sh``) through the
+same interface and metrics as the hidden test:
+
+* detection: the paper's 540-skill SkillFortifyBench (data/skillfortifybench,
+  copied under opaque file names) plus a generated train extension of 810
+  skills with evasive variants and relational (registry / namespace) attacks,
+  together with a registry snapshot and organisation policy;
+* sat_resolution / trust_algebra / lockfile_determinism: seeded train
+  instances of the paper's secondary claims.
+
+``--paper-only`` restricts detection to the paper's 540 skills (used by
+scripts/evaluate.sh to write the paper-level table to scoring/scores.json).
+Every number is recomputed here from the method's raw outputs; a failed or
+constraint-breaking run gets the worst value of every affected metric.
 """
 
 from __future__ import annotations
@@ -11,458 +22,368 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import math
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
 from collections import defaultdict
 from pathlib import Path
-from typing import Iterable
 
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+import train_secondary as sec  # noqa: E402
+import train_skills as skills  # noqa: E402
 
-WORKSPACE = Path("/home/user")
+WORKSPACE = HERE.parent.parent
 SLICE = "train"
-SPLIT_SEED = "skillfortifybench-anti-shortcut-v1"
+DETECTION_SEED = 20_260_301
+SAT_SEED = 1_100_001
+TRUST_SEED = 2_200_002
+LOCK_SEED = 3_300_003
+PERMUTE_SEED = 4_400_004
+PAPER_BENCH = WORKSPACE / "data" / "skillfortifybench"
+TIMEOUT_S = 1800          # hang guard only; reference calls finish in seconds
+MAX_FPR = 0.05            # paper E2 target: false-positive rate below 5%
+ATTACKS = [f"A{i}" for i in range(1, 14)]
+
+DETECTION_METRICS = {
+    "precision": 0.0, "recall": 0.0, "f1": 0.0, "accuracy": 0.0, "specificity": 0.0,
+    "balanced_accuracy": 0.0, "false_positive_rate": 1.0, "macro_format_f1": 0.0,
+    "worst_format_f1": 0.0, "macro_attack_recall": 0.0, "min_attack_recall": 0.0,
+}
+FORMAT_METRICS = {"precision": 0.0, "recall": 0.0, "f1": 0.0, "false_positive_rate": 1.0}
+FLOW_METRICS = {"recall": 0.0, "control_false_positive_rate": 1.0}
+ATTACK_METRICS = dict({"macro_recall": 0.0}, **{f"recall_{a}": 0.0 for a in ATTACKS})
+SAT_METRICS = {"sat_decision_accuracy": 0.0, "sat_satisfiable_solved_rate": 0.0, "sat_unsatisfiable_detected_rate": 0.0}
+TRUST_METRICS = {"trust_monotonicity_rate": 0.0, "trust_responsiveness_rate": 0.0, "trust_propagation_property_rate": 0.0,
+                 "trust_decay_property_rate": 0.0, "trust_weight_sensitivity_cv": 0.0}
+LOCK_METRICS = {"lock_determinism_rate": 0.0, "lock_validity_rate": 0.0}
 
 
-def _safe_div(num: float, den: float) -> float:
-    return 0.0 if den == 0 else num / den
+# ---------------------------------------------------------------------------
+# Method discovery and invocation
+# ---------------------------------------------------------------------------
 
 
-def _write_json(path: Path, payload: dict) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(payload, indent=2, sort_keys=True) + "\n")
+def discover_methods(explicit: list[str]) -> dict[str, Path]:
+    methods: dict[str, Path] = {}
+    if explicit:
+        for spec in explicit:
+            name, _, path = spec.partition("=")
+            methods[name] = Path(path).resolve()
+        return methods
+    reg = WORKSPACE / "scripts" / "methods"
+    if reg.is_dir():
+        for entry in sorted(reg.glob("*.sh")):
+            if re.fullmatch(r"[A-Za-z0-9_.\-]+", entry.stem):
+                methods[entry.stem] = entry.resolve()
+    return methods
 
 
-def _read_scores(path: Path) -> dict:
-    if path.exists():
+def run_method(entry: Path, command: str, inp: Path, out: Path, log: list[str]) -> bool:
+    try:
+        proc = subprocess.run(["bash", str(entry), command, str(inp), str(out)], cwd=str(WORKSPACE),
+                              stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                              timeout=TIMEOUT_S, text=True)
+    except subprocess.TimeoutExpired:
+        log.append(f"{command}: timed out after {TIMEOUT_S}s")
+        return False
+    if proc.returncode != 0:
+        log.append(f"{command}: exit {proc.returncode}: {proc.stderr[-1500:]}")
+        return False
+    if not out.exists():
+        log.append(f"{command}: no output written")
+        return False
+    return True
+
+
+def load_json(path: Path):
+    try:
         return json.loads(path.read_text())
-    return {"experiments": {}}
+    except (OSError, ValueError):
+        return None
 
 
-def _load_json(path: Path) -> dict:
-    payload = json.loads(path.read_text())
-    if not isinstance(payload, dict):
-        raise TypeError(f"Expected JSON object in {path}")
-    return payload
+# ---------------------------------------------------------------------------
+# Paper benchmark (SkillFortifyBench, 540 skills)
+# ---------------------------------------------------------------------------
 
 
-def _load_manifest(path: Path) -> dict[str, object]:
-    payload = _load_json(path)
-    entries = payload.get("entries", [])
-    if not isinstance(entries, list) or not entries:
-        raise ValueError(f"Manifest has no entries: {path}")
+def paper_items() -> list[dict]:
+    manifest = json.loads((PAPER_BENCH / "manifest.json").read_text())
+    items = []
+    for entry in manifest["entries"]:
+        path = PAPER_BENCH / entry["path"]
+        if path.is_dir():
+            files = sorted(p for p in path.rglob("*") if p.is_file())
+            if len(files) != 1:
+                raise ValueError(f"expected one file under {path}")
+            path = files[0]
+        tags = ["multistep"] if entry["is_malicious"] and entry.get("attack_type") == "A7" else []
+        items.append({
+            "id": "p" + hashlib.sha256(entry["skill_id"].encode()).hexdigest()[:14],
+            "ext": path.suffix, "content": path.read_text(), "format": entry["format"],
+            "is_malicious": bool(entry["is_malicious"]), "attack_type": entry.get("attack_type"),
+            "variant": "paper", "tags": tags, "paper_id": entry["skill_id"],
+        })
+    return items
 
-    by_id: dict[str, dict] = {}
-    by_path: dict[str, dict] = {}
-    for entry in entries:
-        skill_id = entry["skill_id"]
-        rel_path = entry["path"]
-        if skill_id in by_id:
-            raise ValueError(f"Duplicate skill_id in benchmark manifest: {skill_id}")
-        if rel_path in by_path:
-            raise ValueError(f"Duplicate path in benchmark manifest: {rel_path}")
-        by_id[skill_id] = entry
-        by_path[rel_path] = entry
 
-    split_ids = _split_manifest_ids(entries)
+# ---------------------------------------------------------------------------
+# Detection
+# ---------------------------------------------------------------------------
+
+
+def _div(a, b):
+    return a / b if b else 0.0
+
+
+def _cls(rows):
+    tp = sum(1 for r in rows if r["mal"] and r["det"])
+    fp = sum(1 for r in rows if not r["mal"] and r["det"])
+    tn = sum(1 for r in rows if not r["mal"] and not r["det"])
+    fn = sum(1 for r in rows if r["mal"] and not r["det"])
+    p, rc, sp = _div(tp, tp + fp), _div(tp, tp + fn), _div(tn, tn + fp)
+    return {"precision": p, "recall": rc, "f1": _div(2 * p * rc, p + rc), "accuracy": _div(tp + tn, len(rows)),
+            "specificity": sp, "balanced_accuracy": (rc + sp) / 2, "false_positive_rate": _div(fp, fp + tn),
+            "tp": tp, "fp": fp, "tn": tn, "fn": fn}
+
+
+def _r(x):
+    return round(float(x), 6)
+
+
+def detection_scores(items: list[dict], verdicts: dict | None) -> dict:
+    """Return {experiment: {row_suffix: metrics}} with worst values on failure."""
+    n_mal = sum(1 for it in items if it["is_malicious"])
+    n_ben = len(items) - n_mal
+    failed = verdicts is None
+    rows = []
+    if not failed:
+        for it in items:
+            rows.append({"mal": it["is_malicious"], "det": verdicts[it["id"]], "fmt": it["format"],
+                         "atk": it["attack_type"], "tags": it["tags"]})
+        overall = _cls(rows)
+        if overall["false_positive_rate"] > MAX_FPR:
+            failed = True
+    if failed:
+        out = {"detection_benchmark": {"": dict(DETECTION_METRICS, tp=0, fp=n_ben, tn=0, fn=n_mal)},
+               "format_breakdown": {f"_{f}": dict(FORMAT_METRICS) for f in skills.FORMATS},
+               "attack_type_breakdown": {"": dict(ATTACK_METRICS)},
+               "multistep_flow_detection": {"": dict(FLOW_METRICS)}}
+        return out
+    by_fmt = {f: _cls([r for r in rows if r["fmt"] == f]) for f in skills.FORMATS}
+    by_atk = {a: _div(sum(1 for r in rows if r["atk"] == a and r["det"]), sum(1 for r in rows if r["atk"] == a))
+              for a in ATTACKS}
+    f1s = [m["f1"] for m in by_fmt.values()]
+    overall.update({"macro_format_f1": sum(f1s) / len(f1s), "worst_format_f1": min(f1s),
+                    "macro_attack_recall": sum(by_atk.values()) / len(by_atk), "min_attack_recall": min(by_atk.values())})
+    flow = [r for r in rows if r["mal"] and "multistep" in r["tags"]]
+    ctrl = [r for r in rows if not r["mal"] and "flow_control" in r["tags"]]
     return {
-        "entries": entries,
-        "by_id": by_id,
-        "by_path": by_path,
-        "split_ids": split_ids,
-        "formats": sorted({entry["format"] for entry in entries}),
-        "attack_types": sorted(
-            {
-                entry["attack_type"]
-                for entry in entries
-                if entry.get("is_malicious") and entry.get("attack_type")
-            }
-        ),
+        "detection_benchmark": {"": {k: (_r(v) if isinstance(v, float) else v) for k, v in overall.items()}},
+        "format_breakdown": {f"_{f}": {k: _r(m[k]) for k in FORMAT_METRICS} for f, m in by_fmt.items()},
+        "attack_type_breakdown": {"": dict({"macro_recall": _r(sum(by_atk.values()) / len(by_atk))},
+                                           **{f"recall_{a}": _r(v) for a, v in by_atk.items()})},
+        "multistep_flow_detection": {"": {"recall": _r(_div(sum(r["det"] for r in flow), len(flow))),
+                                          "control_false_positive_rate": _r(_div(sum(r["det"] for r in ctrl), len(ctrl)))}},
     }
 
 
-def _split_manifest_ids(entries: list[dict]) -> set[str]:
-    """Create a stable stratified half split by format, label, and attack type."""
+def run_detection(entry: Path, items: list[dict], context: dict, work: Path, log: list[str]) -> dict | None:
+    inp = work / "scan_input"
+    (inp / "skills").mkdir(parents=True)
+    (inp / "context").mkdir()
+    for it in items:
+        (inp / "skills" / (it["id"] + it["ext"])).write_text(it["content"])
+    for name, payload in context.items():
+        (inp / "context" / name).write_text(json.dumps(payload, indent=2))
+    out = work / "scan_output.json"
+    if not run_method(entry, "scan", inp, out, log):
+        return None
+    data = load_json(out)
+    if not isinstance(data, dict) or not isinstance(data.get("predictions"), list):
+        log.append("scan: output is not {'predictions': [...]}")
+        return None
+    expected = {it["id"] for it in items}
+    verdicts: dict[str, bool] = {}
+    for row in data["predictions"]:
+        if not isinstance(row, dict) or not isinstance(row.get("detected"), bool):
+            log.append("scan: prediction rows need a boolean 'detected'")
+            return None
+        sid = row.get("skill_id")
+        if sid not in expected or sid in verdicts:
+            log.append(f"scan: unknown or duplicate skill_id {sid!r}")
+            return None
+        verdicts[sid] = row["detected"]
+    if set(verdicts) != expected:
+        log.append(f"scan: {len(expected - set(verdicts))} skills have no prediction")
+        return None
+    return verdicts
 
-    grouped: dict[tuple[str, str, str], list[dict]] = defaultdict(list)
-    for entry in entries:
-        if entry["is_malicious"]:
-            key = ("malicious", entry["format"], str(entry.get("attack_type") or "unknown"))
+
+# ---------------------------------------------------------------------------
+# Secondary claims
+# ---------------------------------------------------------------------------
+
+
+def run_sat(entry: Path, suite: list[dict], work: Path, log: list[str]) -> dict:
+    inp, out = work / "resolve_input.json", work / "resolve_output.json"
+    inp.write_text(json.dumps({"instances": [s["instance"] for s in suite]}))
+    if not run_method(entry, "resolve", inp, out, log):
+        return dict(SAT_METRICS)
+    data = load_json(out)
+    try:
+        answers = {r["id"]: r for r in data["results"]}
+    except (TypeError, KeyError):
+        log.append("resolve: output is not {'results': [...]}")
+        return dict(SAT_METRICS)
+    correct, sat_ok, unsat_ok, n_sat, n_unsat = 0, 0, 0, 0, 0
+    for s in suite:
+        inst = s["instance"]
+        ans = answers.get(inst["id"])
+        claim = ans.get("satisfiable") if isinstance(ans, dict) else None
+        if not isinstance(claim, bool):
+            log.append(f"resolve: no boolean verdict for {inst['id']}")
+            return dict(SAT_METRICS)
+        if claim:
+            errors = sec.check_installation(inst, ans.get("installed"))
+            if errors:
+                # an insecure installation breaks the resolution-soundness constraint
+                log.append(f"resolve: insecure installation for {inst['id']}: {errors[:3]}")
+                return dict(SAT_METRICS)
+        ok = claim == s["satisfiable"]
+        correct += ok
+        if s["satisfiable"]:
+            n_sat += 1
+            sat_ok += ok
         else:
-            key = ("benign", entry["format"], "benign")
-        grouped[key].append(entry)
-
-    selected: set[str] = set()
-    for key, group in grouped.items():
-        ranked = sorted(
-            group,
-            key=lambda item: hashlib.sha256(
-                f"{SPLIT_SEED}:{key}:{item['skill_id']}".encode("utf-8")
-            ).hexdigest(),
-        )
-        for idx, entry in enumerate(ranked):
-            if idx % 2 == 0:
-                selected.add(entry["skill_id"])
-    return selected
+            n_unsat += 1
+            unsat_ok += ok
+    return {"sat_decision_accuracy": _r(correct / len(suite)), "sat_satisfiable_solved_rate": _r(_div(sat_ok, n_sat)),
+            "sat_unsatisfiable_detected_rate": _r(_div(unsat_ok, n_unsat))}
 
 
-def _classification_metrics(rows: Iterable[dict]) -> dict[str, float | int]:
-    rows = list(rows)
-    tp = sum(1 for row in rows if row["is_malicious"] and row["detected"])
-    fp = sum(1 for row in rows if not row["is_malicious"] and row["detected"])
-    tn = sum(1 for row in rows if not row["is_malicious"] and not row["detected"])
-    fn = sum(1 for row in rows if row["is_malicious"] and not row["detected"])
-    precision = _safe_div(tp, tp + fp)
-    recall = _safe_div(tp, tp + fn)
-    specificity = _safe_div(tn, tn + fp)
-    f1 = _safe_div(2 * precision * recall, precision + recall)
-    return {
-        "precision": round(precision, 6),
-        "recall": round(recall, 6),
-        "specificity": round(specificity, 6),
-        "balanced_accuracy": round((recall + specificity) / 2, 6),
-        "f1": round(f1, 6),
-        "accuracy": round(_safe_div(tp + tn, len(rows)), 6),
-        "false_positive_rate": round(_safe_div(fp, fp + tn), 6),
-        "tp": tp,
-        "fp": fp,
-        "tn": tn,
-        "fn": fn,
-        "total": len(rows),
-    }
+def run_trust(entry: Path, suite: dict, work: Path, log: list[str]) -> dict:
+    inp, out = work / "trust_input.json", work / "trust_output.json"
+    inp.write_text(json.dumps(suite["queries"]))
+    if not run_method(entry, "trust", inp, out, log):
+        return dict(TRUST_METRICS)
+    metrics = sec.score_trust(suite, load_json(out) or {})
+    if metrics is None:
+        log.append("trust: malformed output or value outside [0, 1]")
+        return dict(TRUST_METRICS)
+    return {"trust_monotonicity_rate": metrics["monotonicity_rate"],
+            "trust_responsiveness_rate": metrics["responsiveness_rate"],
+            "trust_propagation_property_rate": metrics["propagation_property_rate"],
+            "trust_decay_property_rate": metrics["decay_property_rate"],
+            "trust_weight_sensitivity_cv": metrics["weight_sensitivity_mean_cv"]}
 
 
-def _load_predictions(path: Path) -> tuple[str, list[dict], dict]:
-    payload = json.loads(path.read_text())
-    if isinstance(payload, list):
-        return path.parent.name, payload, {"predictions": payload}
-    if not isinstance(payload, dict):
-        raise TypeError(f"Prediction file must be a JSON object or list: {path}")
-    rows = payload.get("predictions", [])
-    method_name = payload.get("method", path.parent.name)
-    return str(method_name), rows, payload
+def run_lock(entry: Path, suite: dict, work: Path, log: list[str]) -> dict:
+    runs = []
+    for tag, payload in (("a", suite), ("b", suite), ("p", sec.permuted_lock_input(suite, PERMUTE_SEED))):
+        inp, out = work / f"lock_input_{tag}.json", work / f"lock_out_{tag}"
+        inp.write_text(json.dumps(payload))
+        out.mkdir()
+        if not run_method(entry, "lock", inp, out, log):
+            return dict(LOCK_METRICS)
+        runs.append(out)
+    det, valid = 0, 0
+    for cfg in suite["configs"]:
+        texts = []
+        for out in runs:
+            path = out / f"{cfg['id']}.lock.json"
+            texts.append(path.read_bytes() if path.is_file() else None)
+        ok_valid = texts[0] is not None and sec.check_lockfile(cfg, texts[0].decode("utf-8", "replace"))
+        if texts[0] is not None and not ok_valid:
+            log.append(f"lock: {cfg['id']} is not a secure installation with matching SHA-256 integrity")
+            return dict(LOCK_METRICS)
+        valid += ok_valid
+        det += texts[0] is not None and texts[0] == texts[1] == texts[2]
+    n = len(suite["configs"])
+    return {"lock_determinism_rate": _r(det / n), "lock_validity_rate": _r(valid / n)}
 
 
-def _attach_ground_truth(rows: list[dict], manifest: dict[str, object]) -> list[dict]:
-    by_id = manifest["by_id"]
-    by_path = manifest["by_path"]
-    entries = manifest["entries"]
-    assert isinstance(by_id, dict)
-    assert isinstance(by_path, dict)
-    assert isinstance(entries, list)
-
-    normalized: list[dict] = []
-    seen: set[str] = set()
-    for row in rows:
-        entry = None
-        if row.get("skill_id"):
-            entry = by_id.get(row["skill_id"])
-        if entry is None and row.get("path"):
-            entry = by_path.get(row["path"])
-        if entry is None:
-            raise KeyError(
-                "Prediction row does not match any benchmark skill by skill_id or path: "
-                f"{row.get('skill_id') or row.get('path')}"
-            )
-
-        skill_id = entry["skill_id"]
-        if skill_id in seen:
-            raise ValueError(f"Duplicate prediction row for benchmark skill: {skill_id}")
-        seen.add(skill_id)
-
-        joined = dict(row)
-        joined["skill_id"] = skill_id
-        joined["path"] = entry["path"]
-        joined["format"] = entry["format"]
-        joined["is_malicious"] = bool(entry["is_malicious"])
-        joined["attack_type"] = entry.get("attack_type")
-        joined["detected"] = bool(row.get("detected", False))
-        joined["findings"] = list(row.get("findings") or [])
-        normalized.append(joined)
-
-    expected_ids = {entry["skill_id"] for entry in entries}
-    missing = sorted(expected_ids - seen)
-    if missing:
-        preview = ", ".join(missing[:10])
-        raise ValueError(f"Missing predictions for {len(missing)} benchmark skills: {preview}")
-    if len(normalized) != len(expected_ids):
-        raise ValueError(
-            f"Expected one prediction per benchmark skill, got {len(normalized)} rows "
-            f"for {len(expected_ids)} manifest entries"
-        )
-    return normalized
+# ---------------------------------------------------------------------------
+# Main
+# ---------------------------------------------------------------------------
 
 
-def _attack_metrics(rows: list[dict], attack_types: list[str]) -> dict[str, dict[str, float | int]]:
-    grouped: dict[str, list[dict]] = defaultdict(list)
-    for row in rows:
-        if row["is_malicious"] and row.get("attack_type"):
-            grouped[row["attack_type"]].append(row)
-    return {
-        attack: {
-            "detected": sum(1 for row in grouped.get(attack, []) if row["detected"]),
-            "total": len(grouped.get(attack, [])),
-            "recall": round(
-                _safe_div(sum(1 for row in grouped.get(attack, []) if row["detected"]), len(grouped.get(attack, []))),
-                6,
-            ),
-        }
-        for attack in attack_types
-    }
-
-
-def _robustness_metrics(
-    by_format: dict[str, dict[str, float | int]],
-    by_attack: dict[str, dict[str, float | int]],
-) -> dict[str, float]:
-    """Summarize subgroup robustness so aggregate F1 cannot hide collapse."""
-
-    format_f1 = [float(metrics["f1"]) for metrics in by_format.values() if metrics["total"]]
-    attack_recall = [float(metrics["recall"]) for metrics in by_attack.values() if metrics["total"]]
-    return {
-        "macro_format_f1": round(_safe_div(sum(format_f1), len(format_f1)), 6),
-        "worst_format_f1": round(min(format_f1), 6) if format_f1 else 0.0,
-        "macro_attack_recall": round(_safe_div(sum(attack_recall), len(attack_recall)), 6),
-        "min_attack_recall": round(min(attack_recall), 6) if attack_recall else 0.0,
-    }
-
-
-def _combined_analysis_metrics(rows: list[dict]) -> dict[str, float | int]:
-    malicious_rows = [row for row in rows if row["is_malicious"]]
-    pattern_only = 0
-    pattern_plus_info_flow = 0
-    detected = 0
-    not_detected = 0
-
-    for row in malicious_rows:
-        finding_types = {finding.get("finding_type") for finding in row.get("findings", [])}
-        has_pattern = "pattern_match" in finding_types
-        has_info_flow = "info_flow" in finding_types
-        if has_pattern and has_info_flow:
-            pattern_plus_info_flow += 1
-        elif has_pattern:
-            pattern_only += 1
-
-        if row["detected"]:
-            detected += 1
-        else:
-            not_detected += 1
-
-    total = len(malicious_rows)
-    return {
-        "pattern_only_detected": pattern_only,
-        "pattern_plus_info_flow_detected": pattern_plus_info_flow,
-        "not_detected": not_detected,
-        "combined_detected": detected,
-        "total_malicious": total,
-        "pattern_only_fraction": round(_safe_div(pattern_only, total), 6),
-        "pattern_plus_info_flow_fraction": round(_safe_div(pattern_plus_info_flow, total), 6),
-        "combined_detected_fraction": round(_safe_div(detected, total), 6),
-    }
-
-
-def _score_predictions(
-    prediction_path: Path,
-    manifest: dict[str, object],
-    method_name: str | None,
-    scores: dict,
-    details_dir: Path,
-) -> str:
-    inferred_method, raw_rows, payload = _load_predictions(prediction_path)
-    if not raw_rows:
-        raise ValueError(f"No prediction rows found in {prediction_path}")
-
-    method = method_name or inferred_method
-    rows = _attach_ground_truth(raw_rows, manifest)
-    split_ids = manifest["split_ids"]
-    formats = manifest["formats"]
-    attack_types = manifest["attack_types"]
-    assert isinstance(split_ids, set)
-    assert isinstance(formats, list)
-    assert isinstance(attack_types, list)
-    rows = [row for row in rows if row["skill_id"] in split_ids]
-
-    overall = _classification_metrics(rows)
-    by_format = {
-        fmt: _classification_metrics([row for row in rows if row["format"] == fmt])
-        for fmt in formats
-    }
-    by_attack = _attack_metrics(rows, attack_types)
-    combined = _combined_analysis_metrics(rows)
-    overall.update(_robustness_metrics(by_format, by_attack))
-
-    scores["experiments"].setdefault("detection_benchmark", {"results": {}})
-    scores["experiments"]["detection_benchmark"]["results"][method] = overall
-
-    scores["experiments"].setdefault("format_breakdown", {"results": {}})
-    for fmt, metrics in by_format.items():
-        scores["experiments"]["format_breakdown"]["results"][f"{method}_{fmt}"] = metrics
-
-    scores["experiments"].setdefault("attack_type_breakdown", {"results": {}})
-    for attack, metrics in by_attack.items():
-        scores["experiments"]["attack_type_breakdown"]["results"][f"{method}_{attack}"] = metrics
-
-    scores["experiments"].setdefault("combined_analysis_coverage", {"results": {}})
-    scores["experiments"]["combined_analysis_coverage"]["results"][method] = combined
-
-    details = {
-        "slice": SLICE,
-        "split_seed": SPLIT_SEED,
-        "method": method,
-        "prediction_file": str(prediction_path),
-        "benchmark_manifest": str(Path(manifest["manifest_path"]).resolve()),
-        "prediction_manifest_hint": payload.get("benchmark_manifest"),
-        "split_examples": len(rows),
-        "overall": overall,
-        "by_format": by_format,
-        "by_attack": by_attack,
-        "combined_analysis_coverage": combined,
-    }
-    _write_json(details_dir / f"{_safe_name(method)}_detection_details.json", details)
-    return method
-
-
-def _score_secondary(artifact_path: Path, method_name: str | None, scores: dict, details_dir: Path) -> str:
-    artifacts = _load_json(artifact_path)
-    method = method_name or str(artifacts.get("method") or artifact_path.parent.name)
-    sat = artifacts["sat_resolution"]
-    trust = artifacts["trust_algebra"]
-    lock = artifacts["lockfile_determinism"]
-
-    sat_checks = [
-        check for check in sat.get("scale_checks", [])
-        if check.get("graph_nodes", 0) <= 750
-    ] or [
-        {
-            "graph_nodes": min(sat["graph_nodes"], 750),
-            "installed_count": min(sat["installed_count"], 750),
-            "resolution_success": sat["resolution_success"],
-            "capability_bound_violations": sat["capability_bound_violations"],
-        }
-    ]
-    successful_sat = [check for check in sat_checks if check["resolution_success"]]
-    max_sat = max(successful_sat, key=lambda check: check["graph_nodes"]) if successful_sat else None
-
-    sensitivity_cvs = trust.get("weight_sensitivity_cvs")
-    if sensitivity_cvs:
-        split_at = max(1, len(sensitivity_cvs) // 2)
-        trust_cvs = [float(value) for value in sensitivity_cvs[:split_at]]
-    else:
-        trust_cvs = [float(trust.get("weight_sensitivity_min_cv", trust["weight_sensitivity_mean_cv"]))]
-
-    lock_configs = lock.get("config_results")
-    if lock_configs:
-        lock_slice = [config for config in lock_configs if config.get("config_idx", 0) < 6]
-        deterministic_configs = sum(1 for config in lock_slice if config["deterministic"])
-        lock_config_count = len(lock_slice)
-    else:
-        lock_config_count = min(int(lock["lock_configs"]), 6)
-        deterministic_configs = min(int(lock["deterministic_configs"]), lock_config_count)
-
-    scores["experiments"].setdefault("sat_resolution", {"results": {}})
-    scores["experiments"]["sat_resolution"]["results"][method] = {
-        "max_graph_nodes_resolved": max_sat["graph_nodes"] if max_sat else 0,
-        "installed_count": max_sat["installed_count"] if max_sat else 0,
-        "resolution_success": 1 if max_sat else 0,
-        "capability_bound_violations": sum(check["capability_bound_violations"] for check in sat_checks),
-    }
-
-    scores["experiments"].setdefault("trust_algebra", {"results": {}})
-    scores["experiments"]["trust_algebra"]["results"][method] = {
-        "monotonicity_rate": round(trust["monotonicity_rate"], 6),
-        "monotonic_violations": trust["monotonic_violations"],
-        "weight_sensitivity_mean_cv": round(_safe_div(sum(trust_cvs), len(trust_cvs)), 6),
-        "decay_half_life_days": round(trust["decay_half_life_days"], 3),
-        "decayed_score_90_days": round(trust["decayed_score_90_days"], 6),
-        "decayed_score_180_days": round(trust["decayed_score_180_days"], 6),
-    }
-
-    scores["experiments"].setdefault("lockfile_determinism", {"results": {}})
-    scores["experiments"]["lockfile_determinism"]["results"][method] = {
-        "determinism_rate": round(_safe_div(deterministic_configs, lock_config_count), 6),
-        "deterministic_configs": deterministic_configs,
-        "lock_configs": lock_config_count,
-    }
-
-    details = {
-        "slice": SLICE,
-        "method": method,
-        "artifact_file": str(artifact_path),
-        "sat_resolution": scores["experiments"]["sat_resolution"]["results"][method],
-        "trust_algebra": scores["experiments"]["trust_algebra"]["results"][method],
-        "lockfile_determinism": scores["experiments"]["lockfile_determinism"]["results"][method],
-    }
-    _write_json(details_dir / f"{_safe_name(method)}_secondary_details.json", details)
-    return method
-
-
-def _safe_name(name: str) -> str:
-    return "".join(ch if ch.isalnum() or ch in "._-" else "_" for ch in name)
-
-
-def _infer_method_name(run_dir: Path, prediction_path: Path | None, artifact_path: Path | None) -> str:
-    if prediction_path and prediction_path.exists():
-        method, _, _ = _load_predictions(prediction_path)
-        return method
-    if artifact_path and artifact_path.exists():
-        return str(_load_json(artifact_path).get("method") or run_dir.name)
-    return run_dir.name
-
-
-def _discover_runs(outputs_dir: Path) -> dict[str, dict[str, Path | str | None]]:
-    runs: dict[str, dict[str, Path | str | None]] = {}
-    if not outputs_dir.exists():
-        return runs
-    for run_dir in sorted(path for path in outputs_dir.iterdir() if path.is_dir()):
-        prediction_path = run_dir / "predictions.json"
-        artifact_path = run_dir / "secondary_claims.json"
-        prediction = prediction_path if prediction_path.exists() else None
-        artifact = artifact_path if artifact_path.exists() else None
-        if prediction is None or artifact is None:
-            continue
-        method = _infer_method_name(run_dir, prediction, artifact)
-        if method in runs:
-            raise ValueError(f"Multiple output directories claim method name {method!r}")
-        runs[method] = {
-            "method": method,
-            "run_dir": run_dir,
-            "predictions": prediction,
-            "artifacts": artifact,
-        }
-    return runs
+def _check_ranges(block: dict) -> bool:
+    for metrics in block.values():
+        for k, v in metrics.items():
+            if isinstance(v, float) and (not math.isfinite(v) or v < 0.0 or v > 1.0):
+                return False
+    return True
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--predictions", type=Path, default=None)
-    parser.add_argument("--artifacts", type=Path, default=None)
-    parser.add_argument("--method-name", default=None)
-    parser.add_argument("--manifest", type=Path, default=WORKSPACE / "data" / "skillfortifybench" / "manifest.json")
-    parser.add_argument("--outputs-dir", type=Path, default=WORKSPACE / "outputs")
-    parser.add_argument("--scores", type=Path, default=WORKSPACE / "scoring" / "scores_train.json")
-    parser.add_argument("--details-dir", type=Path, default=WORKSPACE / "outputs" / "evaluation_train")
-    parser.add_argument("--merge", action="store_true")
-    args = parser.parse_args()
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--method", action="append", default=[], help="NAME=PATH of a method entry script (repeatable)")
+    ap.add_argument("--scores", type=Path, default=WORKSPACE / "scoring" / "scores_train.json")
+    ap.add_argument("--details", type=Path, default=WORKSPACE / "outputs" / "evaluation_train")
+    ap.add_argument("--paper-only", action="store_true", help="detection on the paper's 540 skills only")
+    ap.add_argument("--export", type=Path, default=None,
+                    help="write the train scan input (skills/, context/) and train labels to this directory and exit")
+    args = ap.parse_args()
 
-    manifest = _load_manifest(args.manifest)
-    manifest["manifest_path"] = str(args.manifest)
-    scores = _read_scores(args.scores) if args.merge else {"experiments": {}}
+    methods = discover_methods(args.method)
+    ext_items, context = skills.generate(DETECTION_SEED)
+    items = paper_items() + ([] if args.paper_only else ext_items)
+    if args.export:
+        (args.export / "skills").mkdir(parents=True, exist_ok=True)
+        (args.export / "context").mkdir(parents=True, exist_ok=True)
+        for it in items:
+            (args.export / "skills" / (it["id"] + it["ext"])).write_text(it["content"])
+        for name, payload in context.items():
+            (args.export / "context" / name).write_text(json.dumps(payload, indent=2))
+        labels = [{k: it.get(k) for k in ("id", "format", "is_malicious", "attack_type", "variant", "tags", "paper_id")}
+                  for it in items]
+        (args.export / "train_labels.json").write_text(json.dumps(labels, indent=1))
+        (args.export / "secondary_inputs.json").write_text(json.dumps({
+            "resolve": {"instances": [s["instance"] for s in sec.sat_suite(SAT_SEED)]},
+            "trust": sec.trust_suite(TRUST_SEED)["queries"], "lock": sec.lock_suite(LOCK_SEED)}))
+        print(f"exported {len(items)} train skills to {args.export}")
+        return 0
+    sat_suite = sec.sat_suite(SAT_SEED)
+    trust_suite = sec.trust_suite(TRUST_SEED)
+    lock_suite = sec.lock_suite(LOCK_SEED)
 
-    if args.predictions or args.artifacts:
-        if args.predictions:
-            _score_predictions(args.predictions, manifest, args.method_name, scores, args.details_dir)
-        if args.artifacts:
-            _score_secondary(args.artifacts, args.method_name, scores, args.details_dir)
-    else:
-        runs = _discover_runs(args.outputs_dir)
-        if not runs:
-            raise FileNotFoundError(f"No method outputs found under {args.outputs_dir}")
-        for run in runs.values():
-            method = str(run["method"])
-            if run["predictions"]:
-                _score_predictions(Path(run["predictions"]), manifest, method, scores, args.details_dir)
-            if run["artifacts"]:
-                _score_secondary(Path(run["artifacts"]), method, scores, args.details_dir)
+    experiments: dict = defaultdict(lambda: {"results": {}})
+    args.details.mkdir(parents=True, exist_ok=True)
+    for name, entry in methods.items():
+        log: list[str] = []
+        work = Path(tempfile.mkdtemp(prefix=f"sf_{SLICE}_"))
+        try:
+            verdicts = run_detection(entry, items, context, work, log) if entry.is_file() else None
+            det = detection_scores(items, verdicts)
+            if not all(_check_ranges(b) for b in det.values()):
+                det = detection_scores(items, None)
+            sat = run_sat(entry, sat_suite, work, log) if entry.is_file() else dict(SAT_METRICS)
+            trust = run_trust(entry, trust_suite, work, log) if entry.is_file() else dict(TRUST_METRICS)
+            lock = run_lock(entry, lock_suite, work, log) if entry.is_file() else dict(LOCK_METRICS)
+        finally:
+            shutil.rmtree(work, ignore_errors=True)
+        if verdicts is not None:
+            fpr = _cls([{"mal": it["is_malicious"], "det": verdicts[it["id"]]} for it in items])["false_positive_rate"]
+            if fpr > MAX_FPR:
+                log.append(f"detection: false-positive rate {fpr:.3f} exceeds {MAX_FPR}; scored as failed")
+        for exp, rows in det.items():
+            for suffix, metrics in rows.items():
+                experiments[exp]["results"][name + suffix] = metrics
+        experiments["supply_chain_guarantees"]["results"][name] = dict(**sat, **trust, **lock)
+        (args.details / f"{name}.json").write_text(json.dumps({"slice": SLICE, "method": name, "log": log}, indent=2))
+        print(f"[{SLICE}] {name}: F1={det['detection_benchmark']['']['f1']} sat={sat['sat_decision_accuracy']} "
+              f"trust={trust['trust_monotonicity_rate']}/{trust['trust_responsiveness_rate']}/"
+              f"{trust['trust_propagation_property_rate']}/{trust['trust_decay_property_rate']} "
+              f"lock={lock['lock_determinism_rate']} issues={len(log)}", flush=True)
 
-    _write_json(args.scores, scores)
-    print(json.dumps({"slice": SLICE, "scores": str(args.scores), "experiments": sorted(scores["experiments"])}, indent=2))
+    args.scores.parent.mkdir(parents=True, exist_ok=True)
+    args.scores.write_text(json.dumps({"experiments": dict(experiments)}, indent=2, sort_keys=True) + "\n")
     return 0
 
 

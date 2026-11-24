@@ -1,34 +1,10 @@
 #!/bin/bash
-# Run a baseline method from the paper.
-#
-# Baselines are simple reference methods the paper compares against. 
-# Implement this only if applicable, i.e. the paper has baselines.
-# You do not need to implement all baselines to begin — 
-# just enough to validate that the evaluation pipeline works 
-# and provide a reference point. You can decide to expand more baselines later.
-# Each baseline must be actually run and scored through evaluate.sh
-# so the numbers are verified, not self-reported.
-# You can decide what this baseline script should do yourself.
-#
-# Usage:
-#   bash scripts/baseline.sh <name>
-
-set -e
-
+# Run the trivial baseline (flags nothing) through the same evaluator.
+# Writes outputs/baseline/scores_paper.json and outputs/baseline/scores_train.json.
+set -euo pipefail
 cd /home/user
-
-if [ ! -f data/skillfortifybench/manifest.json ]; then
-  echo "Missing data/skillfortifybench/manifest.json; run scripts/download.sh or restore tracked data." >&2
-  exit 2
-fi
-
 mkdir -p outputs/baseline
-python baseline/always_clean.py \
-  --manifest data/skillfortifybench/manifest.json \
-  --output outputs/baseline/predictions.json
-
-bash scripts/evaluate.sh \
-  --predictions outputs/baseline/predictions.json \
-  --method-name trivial_clean_baseline \
-  --scores outputs/baseline/scores.json \
-  --details outputs/baseline/evaluation_details.json
+python3 eval/train/evaluate.py --paper-only --method trivial_clean_baseline=baseline/always_clean.sh \
+  --scores outputs/baseline/scores_paper.json --details outputs/baseline/details_paper
+python3 eval/train/evaluate.py --method trivial_clean_baseline=baseline/always_clean.sh \
+  --scores outputs/baseline/scores_train.json --details outputs/baseline/details_train

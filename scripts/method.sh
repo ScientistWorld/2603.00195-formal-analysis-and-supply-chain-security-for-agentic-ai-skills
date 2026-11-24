@@ -1,31 +1,7 @@
 #!/bin/bash
-# Run the paper's proposed method.
-#
-# This script trains/runs the paper's method using code in method/.
-#
-# Usage:
-#   bash scripts/method.sh
-
-set -e
-
+# Run the paper's method (SkillFortify, method/skillfortify_cli.py, registered as
+# scripts/methods/skillfortify.sh) on the paper's benchmark through the
+# evaluator, which calls its scan / resolve / trust / lock commands.
+set -euo pipefail
 cd /home/user
-
-mkdir -p outputs/skillfortify
-
-python method/run_skillfortify.py \
-  --benchmark-dir data/skillfortifybench \
-  --output-dir outputs/skillfortify \
-  --threshold medium
-
-python method/run_secondary_claims.py \
-  --output outputs/skillfortify/secondary_claims.json
-
-bash scripts/evaluate.sh \
-  --predictions outputs/skillfortify/predictions.json \
-  --method-name skillfortify \
-  --merge
-
-python eval/score_secondary_claims.py \
-  --artifacts outputs/skillfortify/secondary_claims.json \
-  --method-name skillfortify \
-  --merge
+bash scripts/evaluate.sh --method skillfortify=scripts/methods/skillfortify.sh "$@"

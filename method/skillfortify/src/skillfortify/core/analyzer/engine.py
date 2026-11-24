@@ -30,6 +30,7 @@ from skillfortify.core.analyzer.patterns import (
     _is_safe_url,
     _is_sensitive_env_var,
 )
+from skillfortify.core.analyzer.info_flow import detect_information_flows
 from skillfortify.core.threat_model.taxonomy import AttackType
 from skillfortify.parsers.base import ParsedSkill
 
@@ -233,6 +234,12 @@ class StaticAnalyzer:
                     attack_type=AttackType.A13,
                 )
             )
+
+        # 2f: Information flow from sensitive sources to network sinks
+        # (paper Sections 8.1 and 9.4): sources = environment, credential
+        # files, keychain; sinks = HTTP/DNS/socket calls and network tools;
+        # taint propagates through intermediate variables.
+        findings.extend(detect_information_flows(skill))
 
         return findings
 

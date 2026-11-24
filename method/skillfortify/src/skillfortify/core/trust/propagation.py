@@ -168,3 +168,42 @@ def update_with_evidence(
         current_dict[name] = min(1.0, current_dict[name] + evidence_delta)
 
     return TrustSignals(**current_dict)
+
+
+def effective_scores_dag(
+    engine: object,
+    signals: dict[str, TrustSignals],
+    edges: list[tuple[str, str]],
+) -> dict[str, float]:
+    """Effective trust over a dependency DAG (paper Definition 7.6).
+
+    ``T_eff(s) = T(s) * min_{d in trans(s)} T(d)`` where ``trans(s)`` is the
+    deduplicated set of skills reachable from ``s`` through dependency edges
+    (``edges`` holds ``(dependent, dependency)`` pairs).  Leaf skills keep
+    their intrinsic score.  Unlike the recursive form, the result does not
+    depend on traversal order or on how many paths reach a shared
+    dependency (Proposition 7.7), and it satisfies the bounds of
+    Proposition 7.8.
+    """
+    intrinsic = {name: engine.compute_intrinsic(sig) for name, sig in signals.items()}  # type: ignore[attr-defined]
+    children: dict[str, set[str]] = {name: set() for name in signals}
+    for src, dst in edges:
+        if src in children and dst in signals:
+            children[src].add(dst)
+    result: dict[str, float] = {}
+    for name in sorted(signals):
+        seen: set[str] = set()
+        stack = sorted(children[name])
+        while stack:
+            node = stack.pop()
+            if node in seen or node == name:
+                continue
+            seen.add(node)
+            stack.extend(sorted(children[node] - seen))
+        if seen:
+            value = intrinsic[name] * min(intrinsic[d] for d in seen)
+        else:
+            value = intrinsic[name]
+        result[name] = max(0.0, min(1.0, value))
+    return result
+

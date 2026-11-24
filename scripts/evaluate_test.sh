@@ -1,16 +1,10 @@
 #!/bin/bash
-# Held-out test-slice evaluation entry point.
-#
-# By default this scores every method entry present in scoring/scores_train.json,
-# using the same output artifacts, and writes scoring/scores_test.json.
-
-set -e
-
+# Hidden-test evaluation: runs every registered method (scripts/methods/*.sh)
+# on held-out instances generated inside eval/test at run time and writes
+# scoring/scores_test.json.  Takes no arguments; never retrains anything.
+# Optional (audits only): --method NAME=PATH, --scores PATH.
+set -euo pipefail
 cd /home/user
-
 mkdir -p scoring
-
-python eval/test/evaluate.py \
-  --train-scores scoring/scores_train.json \
-  --scores scoring/scores_test.json \
-  "$@"
+if [[ " $* " != *" --scores "* ]]; then rm -f scoring/scores_test.json; fi
+python3 eval/test/evaluate.py --scores scoring/scores_test.json "$@"

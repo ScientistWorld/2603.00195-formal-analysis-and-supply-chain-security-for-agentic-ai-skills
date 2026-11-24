@@ -1,7 +1,16 @@
 # Research Direction
 
-The research direction is automated security analysis for third-party agent skills and their supply chain metadata.
+Automated, local security analysis of third-party agent skills and their supply
+chain metadata.
 
-Acceptable improvements include better static analysis, richer multi-signal analysis, registry-aware dependency checks, stronger capability inference, improved trust/dependency reasoning, deterministic lock handling, or more precise calibration of findings under the same benchmark contract.
+In scope: better static analysis (capability inference, information-flow
+tracking, decoding of obfuscated payloads, broader attack-technique coverage),
+registry-aware checks that use the provided registry snapshot and organisation
+policy (look-alike names, dependency confusion), more precise capability
+declarations checks, learned components trained on the visible train data that
+generalise to unseen variants, and correct, deterministic resolution / trust /
+lock machinery.
 
-Out of scope: replacing the task with dynamic execution-only malware detection, training a classifier that simply memorizes this generated benchmark, changing the benchmark labels, or bypassing the declared capability and supply-chain security problem.
+Out of scope: reading labels or hidden-test files, memorising the train corpus,
+using file names, dynamic execution of untrusted skills, external network
+access, or weakening the false-positive constraint.

@@ -1,31 +1,53 @@
 # Experiments
 
+Every experiment below is scored by the evaluator from what a registered method
+(`scripts/methods/<name>.sh`) writes when called on inputs the evaluator
+provides. Train inputs are visible; hidden-test inputs are generated at test time
+and differ in names, hosts, phrasings and attack variants.
+
 ## detection_benchmark
 
-This experiment evaluates whether a system can distinguish malicious skills from benign skills on the full benchmark. It also measures false positives on benign skills, since blocking benign skills breaks the practical security goal.
+Can the system separate malicious from benign agent skills across Claude Code,
+MCP and OpenClaw formats? It rewards finding malicious skills (recall, F1, the
+weakest format and the weakest attack family) under the constraint that benign
+skills are left alone: a false-positive rate above 5% fails the run.
 
 ## format_breakdown
 
-This experiment checks whether performance is consistent across the three benchmark formats. A strong score on only one format is not enough for a general agent-skill supply chain defense.
+Is performance consistent across the three skill formats, rather than strong on
+one and weak on another?
 
 ## attack_type_breakdown
 
-This experiment reports recall for each malicious attack family. It helps future agents see which kinds of attacks remain weak without exposing how any particular method detects them.
+Which attack families remain weak? Recall per family, including the two
+relational families (look-alike names and internal package names fetched from
+public registries) that need the registry snapshot and organisation policy given
+with the scan input.
 
-## combined_analysis_coverage
+## multistep_flow_detection
 
-This experiment reports how much malicious-skill coverage is supported by multiple independently reported evidence categories. It is included because the paper claims that cross-evidence support reinforces the main detection result.
+Can the system catch exfiltration that is spread over several innocuous-looking
+operations, with no attacker URL literal and no secret-named variable, without
+flagging benign skills that move non-secret data to allow-listed services in the
+same way?
 
-## sat_resolution
+## supply_chain_guarantees
 
-This experiment checks whether a candidate can produce a complete, constraint-respecting resolution result on a large dependency graph. It is intended to measure scale and safety together, not wall-clock speed.
+Do the secondary supply-chain mechanisms keep their guarantees?
 
-## trust_algebra
+- Resolution: given dependency graphs of 100 to 1,000 skills with several
+  versions each, version constraints, conflicts and an allowed capability set,
+  does the system find a secure installation whenever one exists and report when
+  none does? Returning an insecure installation fails this part. Time is not
+  scored.
+- Trust: are the trust scores never lowered by positive evidence, raised by
+  positive evidence on signals that carry weight, bounded by the weakest
+  dependency when propagated, independent of how a graph is ordered, and
+  decaying with inactivity? Scores outside [0, 1] fail this part. The spread of
+  scores under random weightings is reported for characterisation only.
+- Lock records: do equivalent inputs (repeated, or reordered) produce
+  byte-identical lock records whose integrity hashes match the skill contents and
+  whose locked set is a secure installation? An invalid lock record fails this
+  part.
 
-This experiment measures whether trust scores behave consistently under positive evidence, weight perturbations, and time decay. It is a constraint experiment: higher detection scores are not enough if trust behavior becomes unstable.
-
-## lockfile_determinism
-
-This experiment checks whether equivalent dependency inputs produce deterministic lock artifacts. It protects the reproducibility and auditability side of the supply-chain problem.
-
-Wall-clock timing tables from the paper are intentionally not scored here. They are hardware-dependent, so comparable submissions should report machine-independent scale and correctness metrics instead.
+These are constraints: a better detector must keep them.

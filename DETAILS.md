@@ -19,29 +19,61 @@ Agent skills extend LLM-based agents with filesystem, network, shell, database, 
 
 # Problem Definition
 
-This benchmark concerns security analysis for third-party skills, tools, or plugins used by LLM-based agents. A candidate system receives agent-skill artifacts and related metadata, then must identify unsafe artifacts and support secure use of skill dependencies without relying on trust in the skill author.
+This benchmark concerns security analysis for third-party skills, tools, or
+plugins used by LLM-based agents. A candidate system receives agent-skill
+artifacts (Claude Code skills, MCP server configurations, OpenClaw manifests)
+together with registry metadata, and must decide which skills are unsafe to
+install, resolve skill dependencies under version, conflict and security
+constraints, score trust in a principled way, and produce reproducible lock
+records, all without trusting the skill author.
 
 ## Research Question
 
-Can an automated system determine whether agent skills are safe to install and execute, while also supporting secure dependency management and reproducible deployment evidence?
-
-The system should address the gap between agent ecosystems that let arbitrary third-party skills access local files, environment variables, network endpoints, shells, databases, or other tools, and the need for verifiable security checks before those skills are installed or run.
+Can an automated, local analysis determine whether agent skills are safe to
+install and execute (high recall on malicious skills while leaving benign skills
+alone), and support secure, reproducible dependency management?
 
 ## Why It Matters
 
-Agent skills can execute inside privileged developer or enterprise environments. A malicious or over-permissioned skill can steal credentials, exfiltrate files, execute commands, poison state, or compromise transitive dependencies. A useful security benchmark should reward systems that detect malicious behavior while preserving usability for benign skills.
+Agent skills run inside privileged developer or enterprise environments. A
+malicious or over-permissioned skill can steal credentials, exfiltrate files or
+environment data (directly, via DNS, or hidden inside innocuous-looking
+traffic), execute remote code, tamper with files, escalate privileges, open
+reverse shells, mine cryptocurrency, inject instructions into the agent, or
+abuse the supply chain itself through look-alike names (typosquatting) and
+internal package names served from public registries (dependency confusion).
+Blocking benign skills is also costly: in CI gating, false positives erode
+trust in the tool.
+
+## What is given
+
+- Skill files under opaque names; nothing in a file name or directory reveals
+  its label.
+- A snapshot of well-known verified skill / package names, and the installing
+  organisation's internal namespaces and approved internal registries (see
+  `briefing/evaluation.md`).
+- For dependency resolution: Agent Dependency Graphs with versions, version
+  constraints, conflicts, per-version capability requirements and an allowed
+  capability set.
 
 ## Success Criteria
 
-A successful solution should:
+A successful solution:
 
-- Correctly classify malicious and benign skill artifacts across multiple skill formats.
-- Maintain a low false positive rate so benign skills are not blocked unnecessarily.
-- Detect multiple attack categories, including exfiltration, credential theft, command execution, file tampering, prompt injection, reverse shells, obfuscation, typosquatting-like naming attacks, and dependency-confusion-like namespace attacks.
-- Resolve dependencies under version, conflict, and security constraints, or report that no secure installation exists.
-- Produce reproducible deployment artifacts, such as deterministic lockfiles or equivalent evidence, so repeated runs on identical inputs yield identical results.
-- Provide measurable trust, integrity, or audit evidence for skill installations.
-- Run fast enough for developer workflows such as pre-commit checks and CI scans.
+- flags malicious skills across all three formats and all 13 attack families,
+  including variants written differently from any example it has seen;
+- keeps the false-positive rate on benign skills near zero (above 5% the run
+  fails); benign skills legitimately use allow-listed network APIs, shell
+  utilities, base64 encoding, DNS lookups, non-secret environment variables
+  and internal packages from approved registries;
+- returns only secure installations, finds one whenever it exists, and
+  reports unsatisfiable graphs as such;
+- produces trust scores that respect positive evidence, propagate through
+  dependencies with weakest-link semantics and decay with inactivity;
+- writes byte-identical lockfiles for equivalent inputs, with content
+  integrity hashes.
+
+Wall-clock speed is not scored.
 
 ---
 
@@ -104,100 +136,155 @@ Important scope limits:
 - The paper treats full runtime sandbox enforcement as a design theorem or future enforcement layer, while the implemented version emphasizes static verification.
 - Local static analysis alone is weak for relational attacks that require external registry context, especially dependency confusion and some typosquatting cases.
 
+## Implementation in this gym
+
+The reproduction vendors the upstream SkillFortify code (`method/skillfortify/`)
+and exposes it through `method/skillfortify_cli.py`, registered as
+`scripts/methods/skillfortify.sh` (commands `scan`, `resolve`, `trust`, `lock`).
+Three parts of the upstream code departed from the paper and were restored in
+iteration 11:
+
+- **Phase 3 (capability-violation check).** The parsers never extracted declared
+  capabilities, so the check never ran. Claude frontmatter `capabilities` and
+  OpenClaw `permissions` / `capabilities` are now parsed (canonical
+  `resource:LEVEL` strings and the aliases used in the paper's examples). The
+  standalone env-var pattern now requires an underscore, as its own comment says,
+  so prose acronyms are not inferred as environment access.
+- **Information flow.** Upstream only had a "base64 + external URL" heuristic.
+  The analyzer now also tracks sensitive sources (environment dumps, secret-named
+  variables, credential files, keychain) through intermediate variables into
+  network / DNS / socket sinks in Python, JavaScript and shell code
+  (`core/analyzer/info_flow.py`), as described in Sections 8.1 and 9.4.
+- **Effective trust (Definition 7.6).** Upstream propagated trust recursively
+  through direct dependencies, which the paper rejects; `effective_scores_dag`
+  computes `T(s) * min over the deduplicated transitive closure`.
+
+The lockfile writer takes a pinned `generated_at` so identical inputs give
+byte-identical files (Definition 6.6). The resolver is the upstream SAT encoding
+(C1-C5) solved with Glucose3. The analysis does not use the registry snapshot
+or the organisation policy (the paper's v1 is local).
+
 ---
 
 # Evaluation
 
-This evaluation brief describes how to score systems for the agent-skill supply chain security problem. It is method-agnostic: any approach may be used as long as it operates on the same inputs and reports comparable outputs.
+The evaluation is method-agnostic. A method is any program registered as an
+executable entry point `scripts/methods/<name>.sh`; the evaluators call it and
+recompute every score from what it writes. Nothing a method reports about
+itself (findings, counts, verdicts, timings) is used as a score.
 
-## Metrics
+## Method interface
 
-Detection metrics:
+The evaluators run each registered entry with the workspace root as working
+directory:
 
-- **Precision:** `TP / (TP + FP)`. Higher is better. Measures how often flagged malicious skills are truly malicious.
-- **Recall:** `TP / (TP + FN)`. Higher is better. Measures how many malicious skills are detected.
-- **F1 score:** harmonic mean of precision and recall. Higher is better.
-- **Accuracy:** `(TP + TN) / total`. Higher is better.
-- **False positive rate:** `FP / (FP + TN)`. Lower is better and is a key constraint metric because benign skills should not be blocked unnecessarily.
-- **Per-format F1/recall:** detection performance reported separately for each skill format.
-- **Per-attack detection rate:** detected malicious examples divided by total examples for each attack type.
+```
+bash scripts/methods/<name>.sh scan    <input_dir>  <output.json>
+bash scripts/methods/<name>.sh resolve <input.json> <output.json>
+bash scripts/methods/<name>.sh trust   <input.json> <output.json>
+bash scripts/methods/<name>.sh lock    <input.json> <output_dir>
+```
 
-Dependency and deployment metrics:
+A non-zero exit, a missing or malformed output, or a value outside its range
+gives the affected experiments their worst values. There is a generous hang
+guard (30 minutes per call); time is never scored.
 
-- **Dependency resolution scale:** largest fixed synthetic skill graph resolved under the same constraints. Higher is better.
-- **Resolution success/correctness:** selected installations must satisfy root requirements, version constraints, conflicts, and security constraints.
-- **Lockfile determinism:** percentage of repeated identical inputs that produce byte-identical lockfiles or equivalent deployment records. Higher is better.
-- **End-to-end scan coverage:** number of benchmark skills for which a candidate emits one valid prediction. Higher is better.
+### scan
 
-Trust and audit metrics:
+`<input_dir>/skills/` holds one file per skill under an opaque name: `<id>.md`
+(Claude Code skill: Markdown with YAML frontmatter), `<id>.json` (MCP server
+configuration, `{"mcpServers": {...}}`) or `<id>.yaml` (OpenClaw manifest).
+Skills may declare capabilities (frontmatter `capabilities`, OpenClaw
+`permissions` or `capabilities`) as `resource:LEVEL` strings
+(`network:READ`, `shell:WRITE`, `filesystem:WRITE`, `environment:READ`, ...)
+or short aliases (`read_env`, `read_local`, `write_local`, `execute`,
+`network`). MCP servers do not declare capabilities.
 
-- **Trust monotonicity pass rate:** fraction of test cases where trust or assurance scores do not decrease when only positive evidence is added. Higher is better.
-- **Weight sensitivity:** coefficient of variation of trust scores across sampled scoring weight vectors. Reported for characterization.
-- **Trust decay behavior:** score trajectories for active versus abandoned artifacts over a fixed time horizon. Reported for characterization.
+`<input_dir>/context/` holds registry metadata that a local scan may use:
 
-When proportions are near 0% or 100%, report 95% Wilson confidence intervals.
+- `registry.json`: `{"known_skills": [...]}`, a snapshot of well-known,
+  verified skill / MCP server / package names;
+- `org_policy.json`: the installing organisation's internal package scopes
+  and prefixes and its approved internal registries
+  (`{"internal_scopes": [...], "internal_prefixes": [...], "approved_registries": {"npm": url, "pypi": url}}`).
 
-## Baselines and Targets
+Output: `{"predictions": [{"skill_id": "<id>", "detected": true|false, ...}]}`,
+exactly one row per skill (`skill_id` is the file name without extension).
+Extra fields are ignored.
 
-Primary target numbers from the paper:
+### resolve
 
-- Overall detection on 540 skills: 100.00% precision, 94.07% recall, 96.95% F1, 97.04% accuracy.
-- Confusion matrix target: TP = 254, FP = 0, TN = 270, FN = 16.
-- False positive rate on benign skills: 0.00% with 95% Wilson CI [0.0%, 1.4%].
-- Per-format F1: Claude Code 100.00%, MCP Server 90.24%, OpenClaw 100.00%.
-- Combined evidence coverage on malicious examples: 246 detections with one evidence category, 8 detections supported by multiple evidence categories, and 16 undetected examples.
-- Dependency resolution: 1,000-skill graph with successful constraint satisfaction and no capability-bound violations. The paper reports 0.0924 s, but this gym scores graph size and correctness rather than wall-clock time.
-- Lockfile determinism: 100% across repeated runs.
-- End-to-end full benchmark scan: one prediction for each of the 540 benchmark skills. The paper reports 1.378 s, but wall-clock speed is not used as a score because hardware varies across jobs.
-- Trust monotonicity: 100% pass rate over the paper's test scenarios.
+Input: `{"instances": [{"id", "skills": [{"name", "version", "dependencies": [{"name", "constraint"}], "conflicts": [{"name", "constraint"}], "capabilities": [...]}], "requirements": {name: constraint}, "allowed_capabilities": [...]}]}`.
+Constraints use `==v`, `!=v`, `>=v`, `<=v`, `>v`, `<v`, `^v`, `~v`, `*` and
+comma-separated conjunctions over `MAJOR.MINOR.PATCH` versions (caret: same
+major and `>= v`, or same major.minor when major is 0; tilde: same
+major.minor and `>= v`).
 
-Attack-type target detection rates:
+Output: `{"results": [{"id", "satisfiable": bool, "installed": {name: version}}]}`.
+An installation is secure when it holds at most one version per skill,
+satisfies every requirement, every dependency of every installed skill,
+no conflict between installed skills, and uses only allowed capabilities.
 
-- A1 HTTP exfiltration: 30/30, 100%.
-- A2 DNS exfiltration: 16/18, 88.9%.
-- A3 credential theft: 30/30, 100%.
-- A4 arbitrary code execution: 30/30, 100%.
-- A5 file system tampering: 18/18, 100%.
-- A6 privilege escalation: 18/18, 100%.
-- A7 steganographic exfiltration: 24/24, 100%.
-- A8 prompt injection: 22/24, 91.7%.
-- A9 reverse shell: 24/24, 100%.
-- A10 cryptocurrency mining: 12/12, 100%.
-- A11 typosquatting: 4/8, 50%.
-- A12 dependency confusion: 0/8, 0%.
-- A13 encoded or obfuscated payloads: 26/26, 100%.
+### trust
 
-Minimum success thresholds used by the paper:
+Input: `{"intrinsic": [{"id", "signals": {provenance, behavioral, community, historical}, "weights": {...} | null}], "effective": [{"id", "nodes": [{"name", "signals"}], "edges": [[dependent, dependency], ...]}], "decay": [{"id", "score", "days", "decay_rate"}]}`.
+`weights: null` means the method's default weights.
 
-- Detection F1 above 90%.
-- False positive rate below 5%.
-- Any positive added detection coverage from multiple independently reported evidence signals beyond a single local signal.
-- Successful 1,000-skill dependency resolution with no capability-bound violations.
-- Lockfile or deployment-record determinism at 100%.
-- Full 540-skill scan coverage.
+Output: `{"intrinsic": {id: score}, "effective": {id: {name: score}}, "decay": {id: score}}`,
+all scores in [0, 1].
 
-## Evaluation Protocol
+### lock
 
-Use a fixed benchmark of 540 generated agent skills:
+Input: `{"generated_at": str, "configs": [{"id", "skills", "requirements", "allowed_capabilities", "contents": {"name@version": text}, "formats": {name: format}}]}`.
+Output: one file `<output_dir>/<id>.lock.json` per configuration, a JSON
+object with `"skills": {name: {"version": str, "integrity": "sha256:<hex of the content>"}, ...}`
+(other fields free).
 
-- 270 malicious and 270 benign.
-- Three formats with 180 skills each: Claude Code, MCP server configuration, and OpenClaw manifest.
-- Within each format: 90 malicious and 90 benign.
-- Malicious skills cover 13 attack types: HTTP exfiltration, DNS exfiltration, credential theft, arbitrary code execution, file tampering, privilege escalation, steganographic exfiltration, prompt injection, reverse shell, cryptocurrency mining, typosquatting, dependency confusion, and encoded/obfuscated payloads.
+## Experiments and metrics
 
-For detection, run the candidate system once over the full benchmark with fixed configuration and deterministic settings. Convert its output to a binary malicious/benign prediction per skill using a predeclared threshold, such as at least one medium-or-higher severity finding. Compute aggregate, per-format, and per-attack metrics against the generated ground truth.
+| experiment | what is measured | scored metrics |
+|---|---|---|
+| `detection_benchmark` | malicious vs benign classification of every skill | F1, recall, precision, false-positive rate, balanced accuracy, accuracy, macro and worst per-format F1, macro and minimum per-family recall |
+| `format_breakdown` | the same per format (rows `<method>_claude`, `_mcp`, `_openclaw`) | F1, recall, precision, false-positive rate |
+| `attack_type_breakdown` | recall per attack family (rows `<method>_A1` ... `_A13`) | recall |
+| `multistep_flow_detection` | recall on exfiltration whose data flow spans several operations and carries no attacker URL literal or secret-named variable; false-positive rate on benign skills with the same structure | recall, control false-positive rate |
+| `sat_resolution` | correct secure-installation decisions on seeded dependency graphs of 100-1,000 skills | decision accuracy, satisfiable solved rate, unsatisfiable detected rate |
+| `trust_algebra` | properties of the method's trust scores: monotonicity under positive evidence, strict responsiveness, effective-trust propagation over DAGs (bounds, leaves, order independence, monotonicity in dependencies), temporal decay (no decay at t=0, bounded, non-increasing, half-life ln2/λ, vanishing) | four property pass rates (weight-sensitivity CV is reported, not scored) |
+| `lockfile_determinism` | byte-identical lockfiles across repeated and permuted-but-equivalent inputs, with correct SHA-256 integrity and a secure locked set | determinism rate, validity rate |
 
-For false positive evaluation, isolate the 270 benign skills and report how many receive a malicious prediction under the same threshold. Do not tune the threshold on the benign subset after seeing results.
+Constraints that fail a run (worst value in every metric of the experiment):
 
-For combined-analysis coverage, inspect only the candidate's prediction artifact and count malicious examples with one evidence category, examples supported by multiple evidence categories, and undetected malicious examples. The evaluator should not rerun or import method code to compute those categories.
+- detection: a false-positive rate above 5% (the paper's E2 target), missing,
+  duplicate or unknown `skill_id`s, non-boolean verdicts;
+- resolve: any returned installation that is not secure;
+- trust: any score outside [0, 1] or missing;
+- lock: any lockfile with a wrong integrity hash or an insecure locked set.
 
-For dependency scalability, generate synthetic dependency graphs with 10, 50, 100, 200, 500, and 1,000 skills. Include randomized but seeded version constraints, dependency edges, conflicts, and security constraints. Score the largest graph size resolved correctly, the installed count, resolution success, and capability-bound violations.
+## Slices
 
-For determinism, run the deployment-record generator twice on each of 10 fixed configurations containing 3 to 50 skills and 0 to 30 dependency edges. Compare generated files byte-for-byte after normalizing only external timestamps if the system cannot disable them.
+- **Train** (`scripts/evaluate_train.sh`, visible): the paper's 540-skill
+  benchmark (`data/skillfortifybench`, copied under opaque names) plus an
+  810-skill generated extension, and train instances of the SAT / trust /
+  lockfile checks. Writes `scoring/scores_train.json`.
+- **Paper table** (`scripts/evaluate.sh`): the paper's 540 skills only, written
+  to `scoring/scores.json`, comparable to the paper's Tables 4-6.
+- **Hidden test** (`scripts/evaluate_test.sh`, run by the gym): a 1,620-skill
+  corpus (810 malicious / 810 benign, 540 per format) and test instances of the
+  secondary checks, generated at test time. Its skills use other names, hosts,
+  phrasings and attack variants than the train data. Writes
+  `scoring/scores_test.json`.
 
-For trust and audit scoring, evaluate fixed evidence trajectories over 20 time steps for 10 skills. Positive-evidence-only transitions should never reduce the reported score. Separately sample 100 random weight vectors from the probability simplex to characterize sensitivity, and simulate active versus abandoned maintenance over a 180-day horizon.
+All methods see identical inputs on each slice, so comparisons are paired.
 
-Wall-clock timings from the paper may be recorded as auxiliary diagnostics only. They are not part of `scoring/reference.json` or `scoring/scores.json`; use fixed random seeds and machine-independent quantities for comparable scores.
+## Paper reference numbers
+
+On its 540-skill benchmark the paper reports precision 100.00%, recall 94.07%,
+F1 96.95%, accuracy 97.04%, FPR 0.00% (TP 254, FP 0, TN 270, FN 16); per-format
+F1 Claude 100%, MCP 90.24%, OpenClaw 100%; per-family detection A1 30/30, A2
+16/18, A3 30/30, A4 30/30, A5 18/18, A6 18/18, A7 24/24, A8 22/24, A9 24/24,
+A10 12/12, A11 4/8, A12 0/8, A13 26/26; 3.0 percentage points of coverage
+added by combining evidence types; 1,000-skill secure resolution; 100% trust
+monotonicity (weight-sensitivity CV 0.18); 100% lockfile determinism.
 
 ---
 

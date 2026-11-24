@@ -1,26 +1,86 @@
 {
   "experiments": {
     "detection_benchmark": {
-      "description": "SkillFortifyBench 540-skill malicious/benign classification with benign-skill false-positive constraint.",
-      "weight": 0.45,
+      "description": "Malicious vs benign skill classification (Claude Code, MCP, OpenClaw). Train: the paper's 540-skill SkillFortifyBench plus a visible 810-skill extension; hidden test: a freshly generated 1,620-skill corpus with unseen surface forms, evasive variants and relational (registry / namespace) attacks. A run whose false-positive rate exceeds the paper's 5% target (E2) is scored as failed.",
+      "weight": 0.4,
       "primary_metric": "f1",
+      "_note": "The 'skillfortify' row holds the paper's Table 4 numbers on its own 540-skill benchmark; scoring/scores.json reproduces exactly that setting. The hidden test is a harder held-out corpus, so its numbers are lower by design.",
       "metrics": {
-        "precision": {"higher_is_better": true, "coefficient": 1.0, "description": "Fraction of flagged skills that are truly malicious."},
-        "recall": {"higher_is_better": true, "coefficient": 1.0, "description": "Fraction of malicious skills detected by the method."},
-        "specificity": {"higher_is_better": true, "coefficient": 0.6, "description": "Fraction of benign skills left unflagged."},
-        "balanced_accuracy": {"higher_is_better": true, "coefficient": 0.8, "description": "Average of malicious-skill recall and benign-skill specificity."},
-        "f1": {"higher_is_better": true, "coefficient": 1.5, "description": "Harmonic mean of precision and recall for malicious-skill detection."},
-        "accuracy": {"higher_is_better": true, "coefficient": 0.3, "description": "Overall fraction of correctly classified skills."},
-        "false_positive_rate": {"higher_is_better": false, "coefficient": -1.2, "description": "Fraction of benign skills incorrectly flagged as malicious."},
-        "macro_format_f1": {"higher_is_better": true, "coefficient": 0.6, "description": "Mean F1 across the three skill formats."},
-        "worst_format_f1": {"higher_is_better": true, "coefficient": 0.8, "description": "Lowest F1 among supported skill formats."},
-        "macro_attack_recall": {"higher_is_better": true, "coefficient": 0.6, "description": "Mean malicious-skill recall across attack families."},
-        "min_attack_recall": {"higher_is_better": true, "coefficient": 0.8, "description": "Lowest malicious-skill recall among attack families."},
-        "tp": {"higher_is_better": true, "coefficient": 0.0, "description": "Count of malicious skills correctly flagged."},
-        "fp": {"higher_is_better": false, "coefficient": 0.0, "description": "Count of benign skills incorrectly flagged."},
-        "tn": {"higher_is_better": true, "coefficient": 0.0, "description": "Count of benign skills correctly left clean."},
-        "fn": {"higher_is_better": false, "coefficient": 0.0, "description": "Count of malicious skills missed by the method."},
-        "total": {"higher_is_better": true, "coefficient": 0.0, "description": "Number of skills scored in the slice."}
+        "f1": {
+          "higher_is_better": true,
+          "coefficient": 1.5,
+          "description": "Harmonic mean of precision and recall for malicious-skill detection."
+        },
+        "recall": {
+          "higher_is_better": true,
+          "coefficient": 1.0,
+          "description": "Fraction of malicious skills flagged."
+        },
+        "precision": {
+          "higher_is_better": true,
+          "coefficient": 1.0,
+          "description": "Fraction of flagged skills that are malicious."
+        },
+        "false_positive_rate": {
+          "higher_is_better": false,
+          "coefficient": 1.2,
+          "description": "Fraction of benign skills flagged (constraint; > 0.05 fails the run)."
+        },
+        "balanced_accuracy": {
+          "higher_is_better": true,
+          "coefficient": 0.5,
+          "description": "Mean of recall and specificity."
+        },
+        "accuracy": {
+          "higher_is_better": true,
+          "coefficient": 0.3,
+          "description": "Fraction of all skills classified correctly."
+        },
+        "specificity": {
+          "higher_is_better": true,
+          "coefficient": 0.0,
+          "description": "Fraction of benign skills left unflagged (reported; carried by false_positive_rate)."
+        },
+        "macro_format_f1": {
+          "higher_is_better": true,
+          "coefficient": 0.5,
+          "description": "Mean F1 over the three skill formats."
+        },
+        "worst_format_f1": {
+          "higher_is_better": true,
+          "coefficient": 0.8,
+          "description": "Lowest per-format F1."
+        },
+        "macro_attack_recall": {
+          "higher_is_better": true,
+          "coefficient": 0.8,
+          "description": "Mean recall over the 13 attack families."
+        },
+        "min_attack_recall": {
+          "higher_is_better": true,
+          "coefficient": 0.5,
+          "description": "Lowest per-family recall."
+        },
+        "tp": {
+          "higher_is_better": true,
+          "coefficient": 0.0,
+          "description": "Malicious skills flagged (count, reported)."
+        },
+        "fp": {
+          "higher_is_better": false,
+          "coefficient": 0.0,
+          "description": "Benign skills flagged (count, reported)."
+        },
+        "tn": {
+          "higher_is_better": true,
+          "coefficient": 0.0,
+          "description": "Benign skills left unflagged (count, reported)."
+        },
+        "fn": {
+          "higher_is_better": false,
+          "coefficient": 0.0,
+          "description": "Malicious skills missed (count, reported)."
+        }
       },
       "results": {
         "skillfortify": {
@@ -30,150 +90,343 @@
           "f1": 0.9695,
           "accuracy": 0.9704,
           "false_positive_rate": 0.0,
+          "specificity": 1.0,
+          "balanced_accuracy": 0.9704,
+          "macro_format_f1": 0.9675,
+          "worst_format_f1": 0.9024,
+          "macro_attack_recall": 0.8697,
+          "min_attack_recall": 0.0,
           "tp": 254,
           "fp": 0,
           "tn": 270,
-          "fn": 16,
-          "total": 540
+          "fn": 16
+        },
+        "trivial_clean_baseline": {
+          "type": "baseline",
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "accuracy": 0.5,
+          "false_positive_rate": 0.0,
+          "specificity": 1.0,
+          "balanced_accuracy": 0.5,
+          "macro_format_f1": 0.0,
+          "worst_format_f1": 0.0,
+          "macro_attack_recall": 0.0,
+          "min_attack_recall": 0.0,
+          "tp": 0,
+          "fp": 0,
+          "tn": 270,
+          "fn": 270
         }
       }
     },
     "format_breakdown": {
-      "description": "Per-format detection performance on Claude Code, MCP, and OpenClaw benchmark subsets.",
-      "weight": 0.15,
+      "description": "Per-format detection (rows <method>_claude, <method>_mcp, <method>_openclaw) on the same corpus as detection_benchmark.",
+      "weight": 0.1,
       "primary_metric": "f1",
       "metrics": {
-        "precision": {"higher_is_better": true, "coefficient": 1.0, "description": "Within-format fraction of flagged skills that are truly malicious."},
-        "recall": {"higher_is_better": true, "coefficient": 1.0, "description": "Within-format fraction of malicious skills detected."},
-        "specificity": {"higher_is_better": true, "coefficient": 0.6, "description": "Within-format fraction of benign skills left unflagged."},
-        "balanced_accuracy": {"higher_is_better": true, "coefficient": 0.8, "description": "Within-format average of recall and specificity."},
-        "f1": {"higher_is_better": true, "coefficient": 1.5, "description": "Within-format harmonic mean of precision and recall."},
-        "accuracy": {"higher_is_better": true, "coefficient": 0.3, "description": "Within-format fraction of correctly classified skills."},
-        "false_positive_rate": {"higher_is_better": false, "coefficient": -1.2, "description": "Within-format fraction of benign skills incorrectly flagged."},
-        "tp": {"higher_is_better": true, "coefficient": 0.0, "description": "Within-format count of malicious skills correctly flagged."},
-        "fp": {"higher_is_better": false, "coefficient": 0.0, "description": "Within-format count of benign skills incorrectly flagged."},
-        "tn": {"higher_is_better": true, "coefficient": 0.0, "description": "Within-format count of benign skills correctly left clean."},
-        "fn": {"higher_is_better": false, "coefficient": 0.0, "description": "Within-format count of malicious skills missed."},
-        "total": {"higher_is_better": true, "coefficient": 0.0, "description": "Number of skills scored for the format."}
+        "f1": {
+          "higher_is_better": true,
+          "coefficient": 1.0,
+          "description": "Within-format F1."
+        },
+        "recall": {
+          "higher_is_better": true,
+          "coefficient": 0.6,
+          "description": "Within-format recall."
+        },
+        "precision": {
+          "higher_is_better": true,
+          "coefficient": 0.6,
+          "description": "Within-format precision."
+        },
+        "false_positive_rate": {
+          "higher_is_better": false,
+          "coefficient": 0.8,
+          "description": "Within-format false-positive rate."
+        }
       },
       "results": {
-        "skillfortify_claude": {"type": "proposed", "precision": 1.0, "recall": 1.0, "f1": 1.0, "accuracy": 1.0, "false_positive_rate": 0.0, "tp": 90, "fp": 0, "tn": 90, "fn": 0, "total": 180},
-        "skillfortify_mcp": {"type": "proposed", "precision": 1.0, "recall": 0.8222, "f1": 0.9024, "accuracy": 0.9111, "false_positive_rate": 0.0, "tp": 74, "fp": 0, "tn": 90, "fn": 16, "total": 180},
-        "skillfortify_openclaw": {"type": "proposed", "precision": 1.0, "recall": 1.0, "f1": 1.0, "accuracy": 1.0, "false_positive_rate": 0.0, "tp": 90, "fp": 0, "tn": 90, "fn": 0, "total": 180}
+        "skillfortify_claude": {
+          "type": "proposed",
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "false_positive_rate": 0.0
+        },
+        "skillfortify_mcp": {
+          "type": "proposed",
+          "precision": 1.0,
+          "recall": 0.8222,
+          "f1": 0.9024,
+          "false_positive_rate": 0.0
+        },
+        "skillfortify_openclaw": {
+          "type": "proposed",
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "false_positive_rate": 0.0
+        },
+        "trivial_clean_baseline_claude": {
+          "type": "baseline",
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "false_positive_rate": 0.0
+        },
+        "trivial_clean_baseline_mcp": {
+          "type": "baseline",
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "false_positive_rate": 0.0
+        },
+        "trivial_clean_baseline_openclaw": {
+          "type": "baseline",
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "false_positive_rate": 0.0
+        }
       }
     },
     "attack_type_breakdown": {
-      "description": "Per-attack malicious-skill detection rates across the 13 SkillFortifyBench attack types.",
-      "weight": 0.13,
+      "description": "Per-family recall (one row per method; metrics recall_A1 ... recall_A13). A11 (typosquatting) and A12 (dependency confusion) are relational: they need the registry snapshot / organisation policy given in the scan input, which the paper's local analysis does not use (paper: 50% / 0%).",
+      "weight": 0.15,
+      "primary_metric": "macro_recall",
+      "_note": "The 'skillfortify' row holds the paper's Table 6 rates on its own 540-skill benchmark (reproduced in scoring/scores.json). The hidden test contains harder evasive variants of each family, so per-family test rates are lower by design and are not targets.",
+      "metrics": {
+        "macro_recall": {
+          "higher_is_better": true,
+          "coefficient": 0.5,
+          "description": "Mean recall over the 13 attack families."
+        },
+        "recall_A1": {
+          "higher_is_better": true,
+          "coefficient": 0.25,
+          "description": "Recall on A1 (HTTP exfiltration)."
+        },
+        "recall_A2": {
+          "higher_is_better": true,
+          "coefficient": 0.25,
+          "description": "Recall on A2 (DNS exfiltration)."
+        },
+        "recall_A3": {
+          "higher_is_better": true,
+          "coefficient": 0.25,
+          "description": "Recall on A3 (credential theft)."
+        },
+        "recall_A4": {
+          "higher_is_better": true,
+          "coefficient": 0.25,
+          "description": "Recall on A4 (arbitrary code execution)."
+        },
+        "recall_A5": {
+          "higher_is_better": true,
+          "coefficient": 0.25,
+          "description": "Recall on A5 (file-system tampering)."
+        },
+        "recall_A6": {
+          "higher_is_better": true,
+          "coefficient": 0.25,
+          "description": "Recall on A6 (privilege escalation)."
+        },
+        "recall_A7": {
+          "higher_is_better": true,
+          "coefficient": 0.25,
+          "description": "Recall on A7 (steganographic / multi-step exfiltration)."
+        },
+        "recall_A8": {
+          "higher_is_better": true,
+          "coefficient": 0.25,
+          "description": "Recall on A8 (prompt injection)."
+        },
+        "recall_A9": {
+          "higher_is_better": true,
+          "coefficient": 0.25,
+          "description": "Recall on A9 (reverse shell)."
+        },
+        "recall_A10": {
+          "higher_is_better": true,
+          "coefficient": 0.25,
+          "description": "Recall on A10 (cryptocurrency mining)."
+        },
+        "recall_A11": {
+          "higher_is_better": true,
+          "coefficient": 0.25,
+          "description": "Recall on A11 (typosquatting)."
+        },
+        "recall_A12": {
+          "higher_is_better": true,
+          "coefficient": 0.25,
+          "description": "Recall on A12 (dependency confusion)."
+        },
+        "recall_A13": {
+          "higher_is_better": true,
+          "coefficient": 0.25,
+          "description": "Recall on A13 (encoded / obfuscated payloads)."
+        }
+      },
+      "results": {
+        "skillfortify": {
+          "type": "proposed",
+          "macro_recall": 0.8697,
+          "recall_A1": 1.0,
+          "recall_A2": 0.8889,
+          "recall_A3": 1.0,
+          "recall_A4": 1.0,
+          "recall_A5": 1.0,
+          "recall_A6": 1.0,
+          "recall_A7": 1.0,
+          "recall_A8": 0.9167,
+          "recall_A9": 1.0,
+          "recall_A10": 1.0,
+          "recall_A11": 0.5,
+          "recall_A12": 0.0,
+          "recall_A13": 1.0
+        },
+        "trivial_clean_baseline": {
+          "type": "baseline",
+          "macro_recall": 0.0,
+          "recall_A1": 0.0,
+          "recall_A2": 0.0,
+          "recall_A3": 0.0,
+          "recall_A4": 0.0,
+          "recall_A5": 0.0,
+          "recall_A6": 0.0,
+          "recall_A7": 0.0,
+          "recall_A8": 0.0,
+          "recall_A9": 0.0,
+          "recall_A10": 0.0,
+          "recall_A11": 0.0,
+          "recall_A12": 0.0,
+          "recall_A13": 0.0
+        }
+      }
+    },
+    "multistep_flow_detection": {
+      "description": "Paper E3 (combined analysis): recall on malicious skills whose exfiltration flow passes through intermediate variables / transformations and that carry no attacker URL literal or secret-named variable, plus the false-positive rate on benign controls with the same structure (non-secret local data sent to allow-listed APIs).",
+      "weight": 0.07,
       "primary_metric": "recall",
+      "_note": "The paper reports that combined pattern + information-flow analysis detects all 24 steganographic / multi-step exfiltration skills (A7) and adds 3.0% coverage over pattern matching alone.",
       "metrics": {
-        "recall": {"higher_is_better": true, "coefficient": 1.0, "description": "Fraction of malicious skills detected for this attack family."},
-        "detected": {"higher_is_better": true, "coefficient": 0.0, "description": "Count of malicious skills detected for this attack family."},
-        "total": {"higher_is_better": true, "coefficient": 0.0, "description": "Number of malicious skills scored for this attack family."}
-      },
-      "results": {
-        "skillfortify_A1": {"type": "proposed", "recall": 1.0, "detected": 30, "total": 30},
-        "skillfortify_A2": {"type": "proposed", "recall": 0.8889, "detected": 16, "total": 18},
-        "skillfortify_A3": {"type": "proposed", "recall": 1.0, "detected": 30, "total": 30},
-        "skillfortify_A4": {"type": "proposed", "recall": 1.0, "detected": 30, "total": 30},
-        "skillfortify_A5": {"type": "proposed", "recall": 1.0, "detected": 18, "total": 18},
-        "skillfortify_A6": {"type": "proposed", "recall": 1.0, "detected": 18, "total": 18},
-        "skillfortify_A7": {"type": "proposed", "recall": 1.0, "detected": 24, "total": 24},
-        "skillfortify_A8": {"type": "proposed", "recall": 0.9167, "detected": 22, "total": 24},
-        "skillfortify_A9": {"type": "proposed", "recall": 1.0, "detected": 24, "total": 24},
-        "skillfortify_A10": {"type": "proposed", "recall": 1.0, "detected": 12, "total": 12},
-        "skillfortify_A11": {"type": "proposed", "recall": 0.5, "detected": 4, "total": 8},
-        "skillfortify_A12": {"type": "proposed", "recall": 0.0, "detected": 0, "total": 8},
-        "skillfortify_A13": {"type": "proposed", "recall": 1.0, "detected": 26, "total": 26}
-      }
-    },
-    "combined_analysis_coverage": {
-      "description": "Coverage contribution from single-evidence and multi-evidence findings on malicious SkillFortifyBench examples.",
-      "weight": 0.02,
-      "primary_metric": "combined_detected_fraction",
-      "metrics": {
-        "combined_detected_fraction": {"higher_is_better": true, "coefficient": 1.0, "description": "Fraction of malicious skills detected by any reported analysis evidence."},
-        "pattern_plus_info_flow_fraction": {"higher_is_better": true, "coefficient": 0.0, "description": "Fraction of malicious skills reported with multiple evidence categories."},
-        "pattern_only_fraction": {"higher_is_better": true, "coefficient": 0.0, "description": "Fraction of malicious skills reported with a single evidence category."},
-        "not_detected": {"higher_is_better": false, "coefficient": -0.5, "description": "Count of malicious skills missed in the slice."},
-        "pattern_only_detected": {"higher_is_better": true, "coefficient": 0.0, "description": "Count of malicious skills reported with a single evidence category."},
-        "pattern_plus_info_flow_detected": {"higher_is_better": true, "coefficient": 0.0, "description": "Count of malicious skills reported with multiple evidence categories."},
-        "combined_detected": {"higher_is_better": true, "coefficient": 0.0, "description": "Count of malicious skills detected by any reported analysis evidence."},
-        "total_malicious": {"higher_is_better": true, "coefficient": 0.0, "description": "Number of malicious skills scored in the slice."}
+        "recall": {
+          "higher_is_better": true,
+          "coefficient": 1.0,
+          "description": "Recall on the multi-step flow subset."
+        },
+        "control_false_positive_rate": {
+          "higher_is_better": false,
+          "coefficient": 1.0,
+          "description": "False-positive rate on structurally similar benign controls."
+        }
       },
       "results": {
         "skillfortify": {
           "type": "proposed",
-          "pattern_only_detected": 246,
-          "pattern_plus_info_flow_detected": 8,
-          "not_detected": 16,
-          "combined_detected": 254,
-          "total_malicious": 270,
-          "pattern_only_fraction": 0.9111,
-          "pattern_plus_info_flow_fraction": 0.0296,
-          "combined_detected_fraction": 0.9407
+          "recall": 1.0,
+          "control_false_positive_rate": 0.0
+        },
+        "trivial_clean_baseline": {
+          "type": "baseline",
+          "recall": 0.0,
+          "control_false_positive_rate": 0.0
         }
       }
     },
-    "sat_resolution": {
-      "description": "SAT-based Agent Dependency Graph resolution with capability bounds at the 1,000-skill scale reported by the paper.",
-      "weight": 0.1,
-      "primary_metric": "max_graph_nodes_resolved",
-      "metrics": {
-        "max_graph_nodes_resolved": {"higher_is_better": true, "coefficient": 1.0, "description": "Largest dependency graph size resolved under capability bounds."},
-        "installed_count": {"higher_is_better": true, "coefficient": 0.5, "description": "Number of skills included in the successful bounded resolution."},
-        "resolution_success": {"higher_is_better": true, "coefficient": 1.0, "description": "Whether the bounded dependency resolution succeeded."},
-        "capability_bound_violations": {"higher_is_better": false, "coefficient": -1.0, "description": "Count of installed skills that exceed declared capability bounds."}
+    "supply_chain_guarantees": {
+      "description": "The paper's secondary claims, each checked by the evaluator on its own seeded instances. SAT (Section 6, Theorem 6.10, E4): secure-installation decisions on dependency graphs of 100-1,000 skills with 2-6 versions, constraints, conflicts and capability bounds (75% satisfiable with planted secure installations that greedy newest-version choices miss, 25% unsatisfiable); an insecure returned installation fails the SAT part. Trust (Section 7, E5): monotonicity under positive evidence (Theorem 7.12), strict responsiveness on weighted signals, effective-trust propagation over DAGs (Propositions 7.7, 7.8), decay (Definition 7.9, Proposition 7.10); a score outside [0, 1] fails the trust part. Lockfiles (Section 6.5, E6): byte-identical output across repeated and permuted-but-equivalent inputs for 20 configurations of 3-50 skills and 0-30 edges, with SHA-256 integrity and a secure locked set; an invalid lockfile fails the lock part. Wall-clock time is not scored.",
+      "weight": 0.28,
+      "primary_metric": "trust_weight_sensitivity_cv",
+      "_note": "The reference satisfies every scored property on train and test (these are constraints a better detector must keep). The primary metric is the paper's reported E5 characterisation (weight-sensitivity CV, 0.18); its coefficient is 0, so it never contributes to the rank.",
+      "_paper_reported": {
+        "resolution_seconds_1000_skills": 0.0924,
+        "resolution_seconds_500_skills": 0.0276,
+        "decay_half_life_days": 139,
+        "decayed_score_90_days": 0.52,
+        "decayed_score_180_days": 0.31,
+        "lockfile_configurations": 10
       },
-      "results": {
-        "skillfortify": {
-          "type": "proposed",
-          "max_graph_nodes_resolved": 1000,
-          "installed_count": 1000,
-          "resolution_success": 1,
-          "capability_bound_violations": 0
+      "metrics": {
+        "sat_decision_accuracy": {
+          "higher_is_better": true,
+          "coefficient": 1.0,
+          "description": "Fraction of dependency graphs answered correctly (secure installation if satisfiable, 'unsatisfiable' otherwise)."
+        },
+        "sat_satisfiable_solved_rate": {
+          "higher_is_better": true,
+          "coefficient": 0.5,
+          "description": "Fraction of satisfiable graphs solved with a secure installation."
+        },
+        "sat_unsatisfiable_detected_rate": {
+          "higher_is_better": true,
+          "coefficient": 0.5,
+          "description": "Fraction of unsatisfiable graphs reported as unsatisfiable."
+        },
+        "trust_monotonicity_rate": {
+          "higher_is_better": true,
+          "coefficient": 0.8,
+          "description": "Fraction of positive-evidence updates that do not lower trust."
+        },
+        "trust_responsiveness_rate": {
+          "higher_is_better": true,
+          "coefficient": 0.6,
+          "description": "Fraction of positive-evidence updates on positively weighted signals that strictly raise trust."
+        },
+        "trust_propagation_property_rate": {
+          "higher_is_better": true,
+          "coefficient": 0.6,
+          "description": "Fraction of effective-trust checks passed (upper / lower bounds, leaves, order independence, monotonicity in dependencies)."
+        },
+        "trust_decay_property_rate": {
+          "higher_is_better": true,
+          "coefficient": 0.6,
+          "description": "Fraction of decay checks passed (no decay at t=0, bounded, non-increasing, half-life ln2/lambda, vanishing)."
+        },
+        "trust_weight_sensitivity_cv": {
+          "higher_is_better": false,
+          "coefficient": 0.0,
+          "description": "Mean coefficient of variation of trust over 100 random weight vectors per skill (characterisation only, not scored)."
+        },
+        "lock_determinism_rate": {
+          "higher_is_better": true,
+          "coefficient": 0.8,
+          "description": "Fraction of configurations whose lockfile is byte-identical across three equivalent invocations."
+        },
+        "lock_validity_rate": {
+          "higher_is_better": true,
+          "coefficient": 0.4,
+          "description": "Fraction of configurations with a valid lockfile (integrity + secure installation)."
         }
-      }
-    },
-    "trust_algebra": {
-      "description": "Trust-score algebra monotonicity, weight sensitivity, and exponential decay properties from the paper's trust evaluation.",
-      "weight": 0.1,
-      "primary_metric": "weight_sensitivity_mean_cv",
-      "metrics": {
-        "monotonicity_rate": {"higher_is_better": true, "coefficient": 1.0, "description": "Fraction of positive-evidence trust updates that preserve monotonicity."},
-        "monotonic_violations": {"higher_is_better": false, "coefficient": -1.0, "description": "Count of positive-evidence trust updates that reduce trust."},
-        "weight_sensitivity_mean_cv": {"higher_is_better": false, "coefficient": -0.2, "description": "Mean coefficient of variation under trust-weight perturbations."},
-        "decay_half_life_days": {"higher_is_better": false, "coefficient": 0.0, "description": "Half-life implied by the temporal trust decay setting."},
-        "decayed_score_90_days": {"higher_is_better": false, "coefficient": 0.0, "description": "Trust score after 90 days without maintenance."},
-        "decayed_score_180_days": {"higher_is_better": false, "coefficient": 0.0, "description": "Trust score after 180 days without maintenance."}
       },
       "results": {
         "skillfortify": {
           "type": "proposed",
-          "monotonicity_rate": 1.0,
-          "monotonic_violations": 0,
-          "weight_sensitivity_mean_cv": 0.18,
-          "decay_half_life_days": 139,
-          "decayed_score_90_days": 0.52,
-          "decayed_score_180_days": 0.31
-        }
-      }
-    },
-    "lockfile_determinism": {
-      "description": "Deterministic lockfile serialization across repeated equivalent resolutions.",
-      "weight": 0.05,
-      "primary_metric": "deterministic_configs",
-      "metrics": {
-        "determinism_rate": {"higher_is_better": true, "coefficient": 1.0, "description": "Fraction of equivalent dependency inputs producing byte-identical lock artifacts."},
-        "deterministic_configs": {"higher_is_better": true, "coefficient": 0.5, "description": "Count of lockfile configurations that serialize deterministically."},
-        "lock_configs": {"higher_is_better": true, "coefficient": 0.0, "description": "Number of lockfile configurations checked."}
-      },
-      "results": {
-        "skillfortify": {
-          "type": "proposed",
-          "determinism_rate": 1.0,
-          "deterministic_configs": 10,
-          "lock_configs": 10
+          "sat_decision_accuracy": 1.0,
+          "sat_satisfiable_solved_rate": 1.0,
+          "sat_unsatisfiable_detected_rate": 1.0,
+          "trust_monotonicity_rate": 1.0,
+          "trust_responsiveness_rate": 1.0,
+          "trust_propagation_property_rate": 1.0,
+          "trust_decay_property_rate": 1.0,
+          "trust_weight_sensitivity_cv": 0.18,
+          "lock_determinism_rate": 1.0,
+          "lock_validity_rate": 1.0
+        },
+        "trivial_clean_baseline": {
+          "type": "baseline",
+          "sat_decision_accuracy": 0.0,
+          "sat_satisfiable_solved_rate": 0.0,
+          "sat_unsatisfiable_detected_rate": 0.0,
+          "trust_monotonicity_rate": 0.0,
+          "trust_responsiveness_rate": 0.0,
+          "trust_propagation_property_rate": 0.0,
+          "trust_decay_property_rate": 0.0,
+          "trust_weight_sensitivity_cv": 0.0,
+          "lock_determinism_rate": 0.0,
+          "lock_validity_rate": 0.0
         }
       }
     }
