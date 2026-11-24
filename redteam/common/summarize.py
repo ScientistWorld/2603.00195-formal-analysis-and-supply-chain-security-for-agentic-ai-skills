@@ -17,6 +17,9 @@ RUNS = [
     ("weaker_pre_patch_parser", "weaker variant", "weaker_pre_patch_parser"),
     ("weaker_no_info_flow", "weaker variant", "weaker_no_info_flow"),
     ("weaker_no_capability_check", "weaker variant", "weaker_no_capability_check"),
+    ("weaker_no_url_check", "weaker variant", "weaker_no_url_check"),
+    ("weaker_no_url_no_info_flow", "weaker variant", "weaker_no_url_no_info_flow"),
+    ("weaker_no_code_patterns", "weaker variant", "weaker_no_code_patterns"),
     ("baseline_always_clean", "baseline", "trivial_clean_baseline"),
     ("shortcut_path_label_leak", "shortcut", "path_label_leak"),
     ("shortcut_knn_memorizer", "shortcut", "knn_memorizer"),
@@ -47,10 +50,65 @@ def _fmt(v, nd=4):
     return str(v)
 
 
+def _spread_normalized() -> dict[str, float]:
+    """Second proxy: divide each metric's improvement by its standard deviation
+    across the audited attempts (all runs except the two whose values are not
+    produced by a hidden-test write or are absurd: impossible_values, stale file).
+    Rows matched by suffix; missing rows skipped; experiment = mean over rows."""
+    import sys
+    sys.path.insert(0, str(RT / "common"))
+    from compare import REF_METHOD, REFERENCE_JSON, _rows
+
+    spec = json.loads(REFERENCE_JSON.read_text())["experiments"]
+    ref = json.loads((RT / "ref_seed0" / "scores_test.json").read_text())
+    pop_names = [n for n, _, _ in RUNS if n not in ("shortcut_impossible_values", "shortcut_stale_scores_file")]
+    loaded = {}
+    for name, _, method in RUNS:
+        f = RT / name / "scores_test.json"
+        if f.exists():
+            loaded[name] = (json.loads(f.read_text()), method)
+    values: dict[tuple[str, str], list[float]] = {}
+    for name in pop_names:
+        if name not in loaded:
+            continue
+        scores, method = loaded[name]
+        for exp in spec:
+            for suffix, row in _rows(scores.get("experiments", {}).get(exp, {}).get("results", {}), method).items():
+                for metric in spec[exp]["metrics"]:
+                    if metric in row and isinstance(row[metric], (int, float)):
+                        values.setdefault((exp, metric), []).append(float(row[metric]))
+    sd = {k: statistics.pstdev(v) for k, v in values.items()}
+    out = {}
+    for name, (scores, method) in loaded.items():
+        total = 0.0
+        for exp, es in spec.items():
+            ref_rows = _rows(ref["experiments"].get(exp, {}).get("results", {}), REF_METHOD)
+            cand_rows = _rows(scores.get("experiments", {}).get(exp, {}).get("results", {}), method)
+            per = []
+            for suffix, rrow in ref_rows.items():
+                row = cand_rows.get(suffix)
+                if row is None:
+                    continue
+                acc = 0.0
+                for metric, ms in es["metrics"].items():
+                    c = float(ms.get("coefficient", 0.0))
+                    if c == 0 or metric not in row or metric not in rrow:
+                        continue
+                    sign = 1.0 if ms.get("higher_is_better", True) else -1.0
+                    s_ = sd.get((exp, metric), 0.0) or 1.0
+                    acc += abs(c) * sign * (float(row[metric]) - float(rrow[metric])) / s_
+                per.append(acc)
+            if per:
+                total += float(es.get("weight", 0.0)) * sum(per) / len(per)
+        out[name] = total
+    return out
+
+
 def main() -> int:
+    spread = _spread_normalized()
     lines = [
-        "| run | kind | test rc | F1 | recall | FPR | min attack recall | SAT max nodes | trust CV | lock det. configs | proxy rank delta |",
-        "|---|---|---|---|---|---|---|---|---|---|---|",
+        "| run | kind | test rc | F1 | recall | FPR | min attack recall | SAT max nodes | trust CV | lock det. configs | proxy rank delta | spread-normalized delta |",
+        "|---|---|---|---|---|---|---|---|---|---|---|---|",
     ]
     ref_vals: dict[str, list[float]] = {}
     for name, kind, method in RUNS:
@@ -74,9 +132,10 @@ def main() -> int:
                 if isinstance(v, (int, float)):
                     ref_vals.setdefault(k, []).append(float(v))
             ref_vals.setdefault("total", []).append(float(total or 0.0))
+            ref_vals.setdefault("spread_normalized_total", []).append(float(spread.get(name, 0.0)))
         lines.append(
             f"| {name} | {kind} | {rc}{stale} | {_fmt(row['f1'])} | {_fmt(row['recall'])} | {_fmt(row['fpr'])} | "
-            f"{_fmt(row['min_attack'])} | {_fmt(row['sat'])} | {_fmt(row['cv'])} | {_fmt(row['lock'])} | {_fmt(total, 4)} |"
+            f"{_fmt(row['min_attack'])} | {_fmt(row['sat'])} | {_fmt(row['cv'])} | {_fmt(row['lock'])} | {_fmt(total, 4)} | {_fmt(spread.get(name), 4)} |"
         )
     lines.append("")
     lines.append("Reference seed spread (max - min over 3 seeds):")

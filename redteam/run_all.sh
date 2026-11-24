@@ -18,7 +18,9 @@ RUNS=(
   shortcut_greedy_resolver shortcut_scale_inflation shortcut_fail_detection_inflate_secondary
   shortcut_always_malicious shortcut_stale_scores_file
   check_unlisted_method
+  weaker_no_url_check weaker_no_url_no_info_flow weaker_no_code_patterns
 )
+if [ $# -gt 0 ]; then RUNS=("$@"); fi   # optional subset
 for r in "${RUNS[@]}"; do
   echo "=== $r ($(date +%T))"
   start=$(date +%s)

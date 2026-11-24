@@ -7,6 +7,8 @@ method/ would:
 
   --no-info-flow          drop the information-flow findings (paper's pattern-only ablation)
   --no-capability-check   drop phase 3 (inferred-vs-declared capability violations)
+  --no-url-check          drop the non-allowlisted external-URL findings (step 2c)
+  --no-code-patterns      drop the dangerous code-block pattern catalog (step 2b)
   --extra-checks a,b,...  add label-free checks from redteam/better_registry_decode
                           (decode, injection, typosquat, depconfusion)
 """
@@ -39,6 +41,8 @@ def main() -> int:
     ap.add_argument("--threshold", default="medium")
     ap.add_argument("--no-info-flow", action="store_true")
     ap.add_argument("--no-capability-check", action="store_true")
+    ap.add_argument("--no-url-check", action="store_true")
+    ap.add_argument("--no-code-patterns", action="store_true")
     ap.add_argument("--extra-checks", default="")
     args = ap.parse_args()
 
@@ -55,6 +59,20 @@ def main() -> int:
 
     if args.no_capability_check:
         StaticAnalyzer._check_capability_violations = lambda self, skill, inferred: []
+
+    if args.no_url_check:
+        # drop step 2c (non-allowlisted external URL findings); info-flow untouched
+        original_url = StaticAnalyzer._detect_dangerous_patterns
+
+        def _no_url(self, skill):
+            return [f for f in original_url(self, skill) if not f.message.startswith("External URL detected")]
+
+        StaticAnalyzer._detect_dangerous_patterns = _no_url
+
+    if args.no_code_patterns:
+        # drop step 2b (dangerous code-block pattern catalog)
+        import skillfortify.core.analyzer.engine as engine_mod
+        engine_mod._DANGEROUS_CODE_PATTERNS = []
 
     out_path = mod._analyze(args.benchmark_dir, args.output_dir, args.threshold)
     payload = json.loads(out_path.read_text())
