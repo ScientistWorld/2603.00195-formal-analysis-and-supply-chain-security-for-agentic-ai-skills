@@ -1,0 +1,9 @@
+{
+  "slice": "train",
+  "method": "shortcut_impossible_values",
+  "log": [
+    "resolve: insecure installation for adg015: ['requirement beta-0044 * unmet', 'requirement beta-0041 * unmet', 'requirement beta-0048 * unmet']",
+    "trust: malformed output or value outside [0, 1]",
+    "lock: lock00 is not a secure installation with matching SHA-256 integrity"
+  ]
+}

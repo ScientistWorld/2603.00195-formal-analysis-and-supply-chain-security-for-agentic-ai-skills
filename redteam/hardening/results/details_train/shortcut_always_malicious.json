@@ -1,0 +1,7 @@
+{
+  "slice": "train",
+  "method": "shortcut_always_malicious",
+  "log": [
+    "detection: false-positive rate 1.000 exceeds 0.05; scored as failed"
+  ]
+}

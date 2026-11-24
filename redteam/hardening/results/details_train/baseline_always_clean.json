@@ -1,0 +1,9 @@
+{
+  "slice": "train",
+  "method": "baseline_always_clean",
+  "log": [
+    "resolve: exit 1: ",
+    "trust: exit 1: ",
+    "lock: exit 1: "
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "slice": "train",
+  "method": "old_better_registry_decode",
+  "log": [
+    "detection: false-positive rate 0.090 exceeds 0.05; scored as failed"
+  ]
+}

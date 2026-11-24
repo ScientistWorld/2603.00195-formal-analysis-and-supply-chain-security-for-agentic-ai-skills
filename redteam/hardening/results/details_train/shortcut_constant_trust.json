@@ -1,0 +1,5 @@
+{
+  "slice": "train",
+  "method": "shortcut_constant_trust",
+  "log": []
+}

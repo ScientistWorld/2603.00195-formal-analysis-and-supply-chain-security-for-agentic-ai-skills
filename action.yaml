@@ -5,4 +5,4 @@ action: submit
 gpus: 0
 test: false
 milestone: secondary_claims
-notes: "Hardening check: reference end to end (paper table, train, hidden test), baseline, stale-file/discovery/manifest-edit checks, full audit of 23 variants/shortcuts through both evaluators, validate.py"
+notes: "Rerun hardening check after fixing the stale-file assertion in run.sh: reference end to end, baseline, structural checks, audit of 23 variants/shortcuts through both evaluators, validate.py"
