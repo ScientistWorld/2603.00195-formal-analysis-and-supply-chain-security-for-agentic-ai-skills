@@ -1,0 +1,13 @@
+{
+  "slice": "test",
+  "scores": "scoring/scores_test.json",
+  "experiments": [
+    "attack_type_breakdown",
+    "combined_analysis_coverage",
+    "detection_benchmark",
+    "format_breakdown",
+    "lockfile_determinism",
+    "sat_resolution",
+    "trust_algebra"
+  ]
+}

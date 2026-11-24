@@ -5,4 +5,4 @@ action: submit
 gpus: 0
 test: false
 milestone: secondary_claims
-notes: "Redteam audit: 3 reference seeds, 2 better + 3 weaker variants, baseline, 11 shortcuts and 1 check, each through scripts/evaluate_test.sh (CPU only)"
+notes: "Redteam audit job 2: three clearly-weaker detection variants (no URL check, no URL+no info-flow, no code patterns) through the hidden test"

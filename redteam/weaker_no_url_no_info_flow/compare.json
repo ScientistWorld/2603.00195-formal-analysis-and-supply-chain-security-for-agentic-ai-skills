@@ -1,0 +1,93 @@
+{
+  "experiments": {
+    "attack_type_breakdown": {
+      "mean_signed_improvement": {
+        "recall": -0.2151873076923077
+      },
+      "missing_rows": [],
+      "score": -0.2151873076923077,
+      "weight": 0.13,
+      "weighted": -0.027974350000000002
+    },
+    "combined_analysis_coverage": {
+      "mean_signed_improvement": {
+        "combined_detected_fraction": -0.22962899999999997,
+        "not_detected": -31.0
+      },
+      "missing_rows": [],
+      "score": -1.9518512222222224,
+      "weight": 0.02,
+      "weighted": -0.03903702444444445
+    },
+    "detection_benchmark": {
+      "mean_signed_improvement": {
+        "accuracy": -0.114815,
+        "balanced_accuracy": -0.114815,
+        "f1": -0.13942999999999994,
+        "false_positive_rate": 0.0,
+        "macro_attack_recall": -0.21518800000000005,
+        "macro_format_f1": -0.146405,
+        "min_attack_recall": 0.0,
+        "precision": 0.0,
+        "recall": -0.22962899999999997,
+        "specificity": 0.0,
+        "worst_format_f1": -0.232919
+      },
+      "missing_rows": [],
+      "score": -0.9683614999999999,
+      "weight": 0.45,
+      "weighted": -0.43576267499999993
+    },
+    "format_breakdown": {
+      "mean_signed_improvement": {
+        "accuracy": -0.11481466666666669,
+        "balanced_accuracy": -0.11481466666666669,
+        "f1": -0.14640533333333328,
+        "false_positive_rate": 0.0,
+        "precision": 0.0,
+        "recall": -0.22963,
+        "specificity": 0.0
+      },
+      "missing_rows": [],
+      "score": -0.5755341333333334,
+      "weight": 0.15,
+      "weighted": -0.08633012
+    },
+    "lockfile_determinism": {
+      "mean_signed_improvement": {
+        "determinism_rate": 0.0,
+        "deterministic_configs": 0.0
+      },
+      "missing_rows": [],
+      "score": 0.0,
+      "weight": 0.05,
+      "weighted": 0.0
+    },
+    "sat_resolution": {
+      "mean_signed_improvement": {
+        "capability_bound_violations": 0.0,
+        "installed_count": 0.0,
+        "max_graph_nodes_resolved": 0.0,
+        "resolution_success": 0.0
+      },
+      "missing_rows": [],
+      "score": 0.0,
+      "weight": 0.1,
+      "weighted": 0.0
+    },
+    "trust_algebra": {
+      "mean_signed_improvement": {
+        "monotonic_violations": 0.0,
+        "monotonicity_rate": 0.0,
+        "weight_sensitivity_mean_cv": 0.0
+      },
+      "missing_rows": [],
+      "score": 0.0,
+      "weight": 0.1,
+      "weighted": 0.0
+    }
+  },
+  "method": "weaker_no_url_no_info_flow",
+  "missing_experiments": [],
+  "total": -0.5891041694444444
+}
